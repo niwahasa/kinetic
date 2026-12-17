@@ -1,19 +1,17 @@
-import { handle } from "hono/vercel";
+let cachedApp: { fetch: (req: Request) => Response | Promise<Response> } | null = null;
 
-let cachedHandler: ReturnType<typeof handle> | null = null;
-
-async function getHandler() {
-  if (!cachedHandler) {
+async function getApp() {
+  if (!cachedApp) {
     const { default: app } = await import("./boot");
-    cachedHandler = handle(app);
+    cachedApp = app;
   }
-  return cachedHandler;
+  return cachedApp;
 }
 
 const handler = async (req: Request): Promise<Response> => {
   try {
-    const honoHandler = await getHandler();
-    return await honoHandler(req);
+    const app = await getApp();
+    return await app.fetch(req);
   } catch (error) {
     const e = error as Error;
     return Response.json(

@@ -72,7 +72,7 @@ export default function ClientPortal() {
 
   const createTicket = trpc.clientPortal.tickets.create.useMutation({
     onSuccess: () => {
-      toast.success('Ticket created successfully!')
+      toast.success('Ticket created successfully.')
       setShowTicketForm(false)
       setTicketForm({ title: '', description: '', priority: 'medium' })
       utils.clientPortal.tickets.list.invalidate()
@@ -81,7 +81,7 @@ export default function ClientPortal() {
 
   const addReply = trpc.clientPortal.tickets.addReply.useMutation({
     onSuccess: () => {
-      toast.success('Reply added!')
+      toast.success('Reply added.')
       setReplyText('')
       utils.clientPortal.tickets.getById.invalidate({ id: selectedTicket! })
     },
@@ -89,14 +89,14 @@ export default function ClientPortal() {
 
   const updateProfile = trpc.clientPortal.updateProfile.useMutation({
     onSuccess: () => {
-      toast.success('Profile updated!')
+      toast.success('Profile updated.')
       utils.clientPortal.getProfile.invalidate()
     },
   })
 
   const submitTestimonial = trpc.clientPortal.testimonials.submit.useMutation({
     onSuccess: () => {
-      toast.success('Testimonial posted to the website!')
+      toast.success('Testimonial posted to the website.')
       setTestimonialForm({
         position: '',
         company: clientProfile?.companyName || '',
@@ -224,7 +224,7 @@ export default function ClientPortal() {
             <h3 className="text-[#fffdf5] font-semibold mb-6">Invoices</h3>
             {invoices && invoices.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[640px]">
                   <thead>
                     <tr className="border-b border-white/10">
                       <th className="text-left text-[#d6cbab]/60 text-sm font-medium pb-3 pr-4">Invoice #</th>
@@ -435,7 +435,7 @@ export default function ClientPortal() {
                   ))}
                 </div>
               ) : (
-                <p className="text-[#d6cbab]/40 text-sm text-center py-8">No tickets found. Create your first ticket!</p>
+                <p className="text-[#d6cbab]/40 text-sm text-center py-8">No tickets found. Create your first ticket.</p>
               )}
             </div>
           </div>
@@ -737,12 +737,12 @@ export default function ClientPortal() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] flex">
+    <div className="min-h-screen bg-[#0a0a0a] flex min-w-0">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex flex-col w-64 dark-sidebar fixed h-full">
         <div className="p-6 flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0ea5e9] to-[#2563eb] flex items-center justify-center">
-            <span className="text-[#0a0a0a] font-bold text-sm">K</span>
+            <span className="text-[#0a0a0a] font-bold text-sm">I</span>
           </div>
           <span className="text-[#fffdf5] font-semibold">Client Portal</span>
         </div>
@@ -777,7 +777,7 @@ export default function ClientPortal() {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 dark-nav px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#0ea5e9] to-[#2563eb] flex items-center justify-center">
-            <span className="text-[#0a0a0a] font-bold text-xs">K</span>
+            <span className="text-[#0a0a0a] font-bold text-xs">I</span>
           </div>
           <span className="text-[#fffdf5] font-semibold text-sm">Client Portal</span>
         </div>
@@ -788,7 +788,7 @@ export default function ClientPortal() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-30 bg-[#0a0a0a]/95 backdrop-blur-xl pt-16">
+        <div className="lg:hidden fixed inset-0 z-30 bg-[#0a0a0a]/95 backdrop-blur-xl pt-16 overflow-y-auto">
           <nav className="p-4 space-y-1">
             {sidebarItems.map((item) => (
               <button
@@ -816,16 +816,16 @@ export default function ClientPortal() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64 pt-16 lg:pt-0">
-        <div className="p-4 lg:p-8 max-w-6xl">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-2xl font-bold text-[#fffdf5]">
+      <main className="flex-1 min-w-0 lg:ml-64 pt-16 lg:pt-0 overflow-x-hidden">
+        <div className="w-full p-4 lg:p-8 max-w-6xl">
+          <div className="flex items-start justify-between gap-3 mb-8">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#fffdf5] break-words">
                 Welcome back, {user?.name?.split(' ')[0] || 'Client'}
               </h1>
               <p className="text-[#d6cbab]/60 text-sm mt-1">Here's what's happening with your account</p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <button className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center text-[#d6cbab] hover:bg-[#0ea5e9]/10 hover:text-[#0ea5e9] transition-all relative">
                 <Bell className="w-4 h-4" />
                 <span className="absolute top-1 right-1 w-2 h-2 bg-[#0ea5e9] rounded-full" />

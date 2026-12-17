@@ -14,7 +14,7 @@ const partnershipsData = [
       'Coordinate and ensure availability of a team of technicians to provide skilling and support.'
     ],
     impact: 'Small and growing businesses gain practical technical skills, access to shared production facilities, and expert support, enabling them to improve product quality, increase production capacity, create jobs, and compete more effectively in the market.',
-    valueProp: 'KBS co-designs and manages the technical curriculum, mapping TVET capabilities and deploying certified field technicians to monitor equipment utilization and skilling competency.',
+    valueProp: 'IBC co-designs and manages the technical curriculum, mapping TVET capabilities and deploying certified field technicians to monitor equipment utilization and skilling competency.',
     badgeColor: 'bg-amber-100 text-amber-800 border-amber-200'
   },
   {
@@ -28,7 +28,7 @@ const partnershipsData = [
       'Deliver artificial intelligence (AI) short courses tailored for micro-enterprises.'
     ],
     impact: 'Refugees and host community entrepreneurs strengthen their digital and AI skills, improving access to online business opportunities, increasing productivity, enhancing employability and supporting the growth of digitally enabled enterprises.',
-    valueProp: 'KBS licenses its localized e-learning modules, tracking curriculum completion and certifying digital competency through the Digital Compliance Platform.',
+    valueProp: 'IBC licenses its localized e-learning modules, tracking curriculum completion and certifying digital competency through the Digital Compliance Platform.',
     badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200'
   },
   {
@@ -43,7 +43,7 @@ const partnershipsData = [
       'Ensure plant and machinery designs are in line with standards requirements.'
     ],
     impact: 'Businesses become better aligned with national quality and safety standards, improving their chances of obtaining certification, accessing new markets, reducing compliance risks and building greater customer trust.',
-    valueProp: 'KBS coordinates the compliance pathway, acting as the intermediary to translate complex UNBS standards into actionable checklists on our Digital Compliance Platform.',
+    valueProp: 'IBC coordinates the compliance pathway, acting as the intermediary to translate complex UNBS standards into actionable checklists on our Digital Compliance Platform.',
     badgeColor: 'bg-sky-100 text-sky-800 border-sky-200'
   },
   {
@@ -57,13 +57,14 @@ const partnershipsData = [
       'Deliver Occupational Health and Safety (OHS) audits and program implementation.'
     ],
     impact: 'Businesses operate with reduced financial and operational risks through proper machinery planning, insurance coverage, and occupational health and safety measures, resulting in improved business continuity, worker protection and long-term sustainability.',
-    valueProp: 'KBS designs OHS frameworks, coordinates insurance underwriting packages, and audits machinery setups to ensure safety compliance and mitigate operational risks.',
+    valueProp: 'IBC designs OHS frameworks, coordinates insurance underwriting packages, and audits machinery setups to ensure safety compliance and mitigate operational risks.',
     badgeColor: 'bg-rose-100 text-rose-800 border-rose-200'
   }
 ]
 
 export default function Partnerships() {
-  const [activeTab, setActiveTab] = useState(partnershipsData[0].id)
+  // Open on Digital Skilling so refugee training is prominent when the section loads.
+  const [activeTab, setActiveTab] = useState('digital-skilling')
   const [searchQuery, setSearchQuery] = useState('')
 
   const activeData = partnershipsData.find((p) => p.id === activeTab) || partnershipsData[0]
@@ -78,7 +79,7 @@ export default function Partnerships() {
   })
 
   return (
-    <section id="partnerships" className="relative py-24 lg:py-32 bg-[#f0f9ff]">
+    <section id="partnerships" className="relative py-16 sm:py-24 lg:py-32 bg-[#f0f9ff]">
       <div className="section-padding">
         <div className="max-w-7xl mx-auto">
           <motion.div
@@ -86,7 +87,7 @@ export default function Partnerships() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="text-center mb-10 sm:mb-16"
           >
             <span className="text-[#0ea5e9] text-sm font-medium uppercase tracking-wider mb-4 block">
               Co-Designed Programs
@@ -95,8 +96,9 @@ export default function Partnerships() {
               Strategic <span className="gradient-text">Partnerships & Interventions</span>
             </h2>
             <p className="text-[#334155] max-w-2xl mx-auto text-body">
-              We collaborate with reputable national and international organizations to deliver 
-              targeted sectoral interventions that ensure MSMEs scale sustainably.
+              We collaborate with reputable national and international organizations to deliver
+              targeted sectoral interventions, starting with digital skilling for refugees in
+              refugee-hosting communities, that train and empower refugees and MSMEs to scale sustainably.
             </p>
           </motion.div>
 
@@ -144,7 +146,7 @@ export default function Partnerships() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -15 }}
                 transition={{ duration: 0.4 }}
-                className="grid lg:grid-cols-12 gap-8 glass-card p-8 lg:p-10 border border-sky-100/70"
+                className="grid lg:grid-cols-12 gap-8 glass-card p-5 sm:p-8 lg:p-10 border border-sky-100/70"
               >
                 {/* Left content: Partners & Interventions */}
                 <div className="lg:col-span-7 space-y-6">
@@ -178,7 +180,7 @@ export default function Partnerships() {
                   </div>
                 </div>
 
-                {/* Right content: Impact and KBS Value Prop */}
+                {/* Right content: Impact and IBC Value Prop */}
                 <div className="lg:col-span-5 flex flex-col gap-6 lg:border-l lg:border-sky-100/50 lg:pl-8">
                   <div className="bg-slate-50/50 p-5 rounded-xl border border-slate-100">
                     <h4 className="text-[#475569] font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5">
@@ -191,7 +193,7 @@ export default function Partnerships() {
                   <div className="bg-[#0ea5e9]/5 p-5 rounded-xl border border-[#0ea5e9]/10">
                     <h4 className="text-[#0ea5e9] font-bold text-xs uppercase tracking-wider mb-2 flex items-center gap-1.5">
                       <HelpCircle className="w-4 h-4" />
-                      KBS Value Proposition
+                      IBC Value Proposition
                     </h4>
                     <p className="text-[#334155] text-xs leading-relaxed font-medium">
                       {activeData.valueProp}

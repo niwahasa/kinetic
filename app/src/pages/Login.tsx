@@ -19,10 +19,15 @@ export default function Login() {
   const [submitting, setSubmitting] = useState(false)
 
   const loginMutation = trpc.auth.login.useMutation({
-    onSuccess: async () => {
-      toast.success('logged in successfully!')
+    onSuccess: async (loggedInUser) => {
+      toast.success('Logged in successfully.')
       await refresh()
-      // Redirection is handled by the useEffect hook
+
+      if (loggedInUser.role === 'admin') {
+        navigate('/admin', { replace: true })
+      } else {
+        navigate('/portal', { replace: true })
+      }
     },
     onError: (error) => {
       toast.error(error.message || 'Failed to sign in. Please try again.')

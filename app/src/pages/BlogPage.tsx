@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { trpc } from '@/providers/trpc'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import PartnerLogos from '@/sections/PartnerLogos'
 
 const categories = ['All', 'AI', 'Security', 'Cloud', 'Development', 'Business']
 
@@ -69,7 +70,7 @@ export default function BlogPage() {
   return (
     <div className="min-h-screen bg-[#0a0a0a]">
       <Navbar />
-      <main className="pt-24 pb-16">
+      <main className="pt-20 sm:pt-24 pb-12 sm:pb-16">
         <div className="section-padding max-w-7xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -173,6 +174,7 @@ export default function BlogPage() {
           )}
         </div>
       </main>
+      <PartnerLogos />
       <Footer />
     </div>
   )

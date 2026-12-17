@@ -1,5 +1,5 @@
-import { getDb } from "../api/queries/connection";
-import { services, staff, portfolio, testimonials, siteSettings } from "./schema";
+import { getDb } from "../server/queries/connection";
+import { services, staff, portfolio, galleryPhotos, testimonials, siteSettings } from "./schema";
 
 async function seed() {
   const db = getDb();
@@ -8,9 +8,9 @@ async function seed() {
   await db.delete(services);
   await db.insert(services).values([
     {
-      title: "Quality Readiness Academy",
-      slug: "quality-readiness-academy",
-      description: "Bespoke Business Transformation Training and online certification licensing for SMEs, in partnership with TVETs, Incubators, and international bodies.",
+      title: "Quality Readiness",
+      slug: "quality-readiness",
+      description: "Bespoke Business Transformation Training and online certification licensing through the Quality Readiness Academy for refugee and host-community SMEs, in partnership with TVETs, Incubators, and international bodies.",
       icon: "brain",
       features: JSON.stringify([
         "Online certification curriculum covering product development and certification",
@@ -20,24 +20,24 @@ async function seed() {
       order: 1,
     },
     {
-      title: "Digital Compliance Platform",
-      slug: "digital-compliance-platform",
-      description: "An end-to-end web and mobile system to track MSME readiness, manage certification journeys, monitor regulatory compliance, and calculate compliance scores.",
+      title: "Digital Solutions",
+      slug: "digital-solutions",
+      description: "Artificial Intelligence (AI)-powered web and mobile solutions, including the Digital Compliance Platform, to train refugees digitally, track MSME readiness, manage certification journeys, monitor regulatory compliance, and calculate compliance scores.",
       icon: "laptop",
       features: JSON.stringify([
         "Track MSME readiness and manage certification journeys step-by-step",
-        "Monitor regulatory compliance and generate instant compliance scores",
-        "Provide e-learning modules accessible on web and mobile devices"
+        "Use Artificial Intelligence (AI) for compliance monitoring and instant compliance scores",
+        "Deliver digital and AI e-learning modules for refugees and MSMEs on web and mobile devices"
       ]),
       order: 2,
     },
     {
-      title: "MSME Data Intelligence",
-      slug: "msme-data-intelligence",
-      description: "A profiling database that tracks MSMEs to identify sector gaps, support policy decisions, improve targeting, and drive long-term sustainability.",
+      title: "MSME Data",
+      slug: "msme-data",
+      description: "MSME data intelligence: a profiling database that tracks refugee and host-community MSMEs to identify sector gaps, support policy decisions, improve targeting, and drive long-term sustainability.",
       icon: "bar-chart",
       features: JSON.stringify([
-        "Profile enterprises to understand capacities and needs",
+        "Profile refugee and MSME enterprises to understand capacities and needs",
         "Identify sector gaps to guide targeted development interventions",
         "Support policy-making and strategic targeting with real-time analytics"
       ]),
@@ -50,34 +50,58 @@ async function seed() {
   await db.delete(staff);
   await db.insert(staff).values([
     {
-      name: "Mr. Mugisha Emmanuel",
-      position: "Technical Director",
-      bio: "Specializes in scaling digital compliance platforms and data intelligence architectures for MSMEs.",
-      photo: "/staff-3.jpg",
-      linkedin: "https://linkedin.com",
-      email: "emmanuel@kineticbusiness.co",
-      order: 3,
-    },
-    {
-      name: "Mr. Simon Matama",
-      position: "Team Lead",
-      bio: "Leads the development of mobile e-learning tools and digital skilling curriculums in host communities.",
-      photo: "/staff-1.jpg",
-      linkedin: "https://linkedin.com",
-      email: "simon@kineticbusiness.co",
-      order: 1,
-    },
-    {
       name: "Mr. Max Mugarura",
-      position: "BDS Manager",
+      position: "Director",
       bio: "Coordinates the Business Transformation Training curriculum and partnerships with international standards bodies.",
       photo: "/staff-2.jpg",
       linkedin: "https://linkedin.com",
-      email: "max@kineticbusiness.co",
+      email: "max@inskillconsultants.com",
+      order: 1,
+    },
+    {
+      name: "Mr. Mugisha Emmanuel",
+      position: "Technical Director",
+      bio: "AI expert specializing in scaling digital compliance platforms and data intelligence architectures for MSMEs.",
+      photo: "/emma.jpeg",
+      linkedin: "https://linkedin.com",
+      email: "emmanuel@inskillconsultants.com",
       order: 2,
     },
   ]);
   console.log("✅ Staff seeded");
+
+  // Seed gallery photos only when empty, so re-running the seed never
+  // deletes photos an administrator has uploaded since.
+  const existingGalleryPhotos = await db.select().from(galleryPhotos).limit(1);
+  if (existingGalleryPhotos.length === 0) {
+    await db.insert(galleryPhotos).values([
+      {
+        title: "Facilitating a workshop session",
+        description: "Interactive workshop discussion with participants.",
+        category: "Training",
+        image: "/hero-bg.jpg",
+        order: 1,
+        isActive: true,
+      },
+      {
+        title: "IBC at the NSSF Hi-Innovator Pitch Day",
+        description: "IBC representatives with partners on stage at the pitch day event.",
+        category: "Events",
+        image: "/staff-1.jpg",
+        order: 2,
+        isActive: true,
+      },
+      {
+        title: "Presenting at a training session",
+        description: "Presenting to participants during a training session.",
+        category: "Training",
+        image: "/staff-3.jpg",
+        order: 3,
+        isActive: true,
+      },
+    ]);
+    console.log("✅ Gallery photos seeded");
+  }
 
   // Seed portfolio
   await db.delete(portfolio);
@@ -137,7 +161,7 @@ async function seed() {
       name: "Robert Katureebe",
       position: "Program Manager",
       company: "NSSF Hi-Innovator",
-      content: "Partnering with Kinetic Business Solutions on the Digital Compliance Platform has streamlined our SME selection. We can now track readiness in real time.",
+      content: "Partnering with Inskill Business Consultants on the Digital Compliance Platform has streamlined our SME selection. We can now track readiness in real time.",
       rating: 5,
       isActive: true,
     },
@@ -153,7 +177,7 @@ async function seed() {
       name: "Michael Kasule",
       position: "Founder",
       company: "Kasule Light Manufacturing Ltd",
-      content: "Through KBS, we accessed shared production facilities, trained our team in digital skills, and secured our UNBS Q-Mark certification. Our production has doubled.",
+      content: "Through IBC, we accessed shared production facilities, trained our team in digital skills, and secured our UNBS Q-Mark certification. Our production has doubled.",
       rating: 5,
       isActive: true,
     },
@@ -163,12 +187,12 @@ async function seed() {
   // Seed site settings
   await db.delete(siteSettings);
   await db.insert(siteSettings).values([
-    { key: "company_name", value: "Kinetic Business Solutions" },
-    { key: "company_email", value: "info@kineticbusiness.co" },
+    { key: "company_name", value: "Inskill Business Consultants" },
+    { key: "company_email", value: "info@inskillconsultants.com" },
     { key: "company_phone", value: "+256 700 123 456" },
     { key: "company_address", value: "Plot 42, Kampala Road, Kampala, Uganda" },
-    { key: "hero_title", value: "Bridging the SME Development Gap" },
-    { key: "hero_subtitle", value: "Kinetic Business Solutions (KBS) offers a complete pathway to develop sustainable, digitally-transformed, and certified MSMEs." },
+    { key: "hero_title", value: "Empowering Refugees Through Training" },
+    { key: "hero_subtitle", value: "Inskill Business Consultants (IBC) focuses on training and empowering refugees in refugee-hosting communities and urban settlements, equipping them with digital, business, and quality-certification skills to build sustainable enterprises and livelihoods." },
   ]);
   console.log("✅ Site settings seeded");
 

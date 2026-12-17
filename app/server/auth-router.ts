@@ -55,8 +55,7 @@ export const authRouter = createRouter({
       const existing = await db
         .select()
         .from(users)
-        .where(eq(users.email, input.email))
-        .limit(1);
+        .where(eq(users.email, input.email));
 
       if (existing.length > 0) {
         throw new TRPCError({
@@ -68,22 +67,20 @@ export const authRouter = createRouter({
       const passwordHash = await hashPassword(input.password);
       const unionId = `local:${crypto.randomUUID()}`;
 
-      // Insert new user
-      await db.insert(users).values({
-        unionId,
-        email: input.email,
-        name: input.name,
-        passwordHash,
-        role: "user",
-      });
+      // Insert new user and return the row (MySQL's insertId isn't available
+      // with Neon's HTTP driver, so use RETURNING instead).
+      const inserted = await db
+        .insert(users)
+        .values({
+          unionId,
+          email: input.email,
+          name: input.name,
+          passwordHash,
+          role: "user",
+        })
+        .returning();
 
-      const registeredUsers = await db
-        .select()
-        .from(users)
-        .where(eq(users.unionId, unionId))
-        .limit(1);
-
-      const user = registeredUsers[0];
+      const user = inserted[0];
       if (!user) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
@@ -120,11 +117,20 @@ export const authRouter = createRouter({
     )
     .mutation(async ({ ctx, input }) => {
       const db = getDb();
-      const existing = await db
-        .select()
-        .from(users)
-        .where(eq(users.email, input.email))
-        .limit(1);
+      let existing;
+
+      try {
+        existing = await db
+          .select()
+          .from(users)
+          .where(eq(users.email, input.email));
+      } catch (error) {
+        console.error("[AUTH] Database lookup failed", error);
+        throw new TRPCError({
+          code: "SERVICE_UNAVAILABLE",
+          message: "Database temporarily unavailable. Please try again shortly.",
+        });
+      }
 
       const user = existing[0];
       if (!user || !user.passwordHash) {
@@ -175,8 +181,7 @@ export const authRouter = createRouter({
       const existing = await db
         .select()
         .from(users)
-        .where(eq(users.email, input.email))
-        .limit(1);
+        .where(eq(users.email, input.email));
 
       const user = existing[0];
       if (!user) {
@@ -220,8 +225,7 @@ export const authRouter = createRouter({
       const existing = await db
         .select()
         .from(users)
-        .where(and(eq(users.email, input.email), eq(users.resetToken, input.token)))
-        .limit(1);
+        .where(and(eq(users.email, input.email), eq(users.resetToken, input.token)));
 
       const user = existing[0];
       if (!user || !user.resetTokenExpires || user.resetTokenExpires.getTime() < Date.now()) {

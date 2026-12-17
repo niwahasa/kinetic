@@ -4,6 +4,7 @@ import { Calendar, Clock, ArrowLeft, Tag } from 'lucide-react'
 import { trpc } from '@/providers/trpc'
 import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
+import PartnerLogos from '@/sections/PartnerLogos'
 
 const fallbackPost = {
   title: 'The Future of AI in African Business',
@@ -13,7 +14,7 @@ const fallbackPost = {
 
 In Uganda and the broader East African region, we're seeing a surge in AI adoption across multiple sectors. Financial institutions are using machine learning for fraud detection and credit scoring. Agricultural companies are leveraging AI-powered analytics to optimize crop yields. Healthcare providers are implementing AI diagnostic tools to improve patient outcomes.
 
-The key to successful AI implementation lies in understanding your business needs and choosing the right technologies. At Kinetic Business Solutions, we work closely with our clients to develop custom digital compliance and AI-driven data intelligence solutions that deliver real, measurable results.
+The key to successful AI implementation lies in understanding your business needs and choosing the right technologies. At Inskill Business Consultants, we work closely with our clients to develop custom digital compliance and AI-driven data intelligence solutions that deliver real, measurable results.
 
 As we look to the future, the potential for AI in Africa is enormous. With a young, tech-savvy population and growing digital infrastructure, the continent is poised to become a global leader in AI innovation.`,
   image: '/portfolio-3.jpg',
@@ -47,7 +48,7 @@ export default function BlogDetailPage() {
   return (
     <div className="min-h-screen bg-[#0a0a0a]">
       <Navbar />
-      <main className="pt-24 pb-16">
+      <main className="pt-20 sm:pt-24 pb-12 sm:pb-16">
         <div className="section-padding max-w-4xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -101,6 +102,7 @@ export default function BlogDetailPage() {
           </motion.div>
         </div>
       </main>
+      <PartnerLogos />
       <Footer />
     </div>
   )

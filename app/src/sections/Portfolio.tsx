@@ -50,7 +50,7 @@ export default function Portfolio() {
     : projects.filter((p) => p.category === activeCategory)
 
   return (
-    <section id="portfolio" className="relative py-24 lg:py-32 bg-white">
+    <section id="portfolio" className="relative py-16 sm:py-24 lg:py-32 bg-white">
       <div className="section-padding">
         <div className="max-w-7xl mx-auto">
           <motion.div
@@ -67,7 +67,7 @@ export default function Portfolio() {
               Selected <span className="gradient-text">Projects</span>
             </h2>
             <p className="text-[#334155] max-w-2xl mx-auto">
-              A showcase of our finest work delivering innovative solutions across industries.
+              A showcase of our work training and empowering refugees and MSMEs with innovative solutions across industries.
             </p>
           </motion.div>
 

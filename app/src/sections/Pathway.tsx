@@ -5,14 +5,14 @@ const steps = [
   {
     icon: BookOpen,
     title: 'Train',
-    description: 'Bespoke business transformation skilling encompassing digital literacy, bookkeeping, and technical standards.',
+    description: 'Training refugees in digital literacy, bookkeeping, and technical standards through bespoke business transformation skilling.',
     color: 'from-amber-400 to-orange-500',
     shadowColor: 'rgba(245, 158, 11, 0.2)'
   },
   {
     icon: Coins,
     title: 'Finance',
-    description: 'Connecting certified and ready MSMEs to growth capital and equipment financing partners.',
+    description: 'Connecting trained, certified refugee and host-community MSMEs to growth capital and equipment financing partners.',
     color: 'from-emerald-400 to-teal-500',
     shadowColor: 'rgba(16, 185, 129, 0.2)'
   },
@@ -48,7 +48,7 @@ const steps = [
 
 export default function Pathway() {
   return (
-    <section id="pathway" className="relative py-24 lg:py-32 bg-white overflow-hidden">
+    <section id="pathway" className="relative py-16 sm:py-24 lg:py-32 bg-white overflow-hidden">
       <div className="section-padding">
         <div className="max-w-7xl mx-auto">
           <motion.div
@@ -56,17 +56,17 @@ export default function Pathway() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-20"
+            className="text-center mb-12 sm:mb-16 lg:mb-20"
           >
             <span className="text-[#0ea5e9] text-sm font-medium uppercase tracking-wider mb-4 block">
-              SME Development Pathway
+              Refugee Training & SME Development Pathway
             </span>
             <h2 className="heading-lg text-[#0f172a] mb-4">
               Our Complete <span className="gradient-text">Pathway to Scale</span>
             </h2>
             <p className="text-[#334155] max-w-2xl mx-auto text-body">
-              KBS sits at the intersection of traditional interventions, certification, and scaling SMEs.
-              Together, our programs map a complete repeatable pathway from skilling to sustainable job creation.
+              For refugees and host-community entrepreneurs, IBC maps a complete, repeatable pathway from
+              training and skilling to certification, finance, markets, and sustainable job creation.
             </p>
           </motion.div>
 

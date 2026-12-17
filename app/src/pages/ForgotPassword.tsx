@@ -18,7 +18,7 @@ export default function ForgotPassword() {
       if (data.resetLink) {
         setDevLink(data.resetLink)
       }
-      toast.success('Reset link processed!')
+      toast.success('Reset link processed.')
     },
     onError: (error) => {
       toast.error(error.message || 'Something went wrong. Please try again.')

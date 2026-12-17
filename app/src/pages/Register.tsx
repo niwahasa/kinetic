@@ -25,7 +25,7 @@ export default function Register() {
 
   const registerMutation = trpc.auth.register.useMutation({
     onSuccess: async () => {
-      toast.success('Registration successful! Welcome aboard.')
+      toast.success('Registration successful.')
       await refresh()
       navigate('/portal')
     },
@@ -91,7 +91,7 @@ export default function Register() {
             </div>
           </div>
           <h1 className="text-3xl font-bold text-[#fffdf5] mb-2 tracking-tight">Create Account</h1>
-          <p className="text-[#d6cbab]/70 text-sm">Join Kinetic Business Solutions today and get access to your portal.</p>
+          <p className="text-[#d6cbab]/70 text-sm">Join Inskill Business Consultants today and get access to your portal.</p>
         </div>
 
         <div className="dark-card p-8 shadow-2xl relative overflow-hidden">

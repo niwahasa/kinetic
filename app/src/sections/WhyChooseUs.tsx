@@ -2,23 +2,23 @@ import { motion } from 'framer-motion'
 import { CheckCircle2, BookOpen, ShieldCheck, Database, TrendingUp, Coins, Award } from 'lucide-react'
 
 const reasons = [
-  { icon: BookOpen, text: 'Customized training curricula licensed with international bodies' },
+  { icon: BookOpen, text: 'Customized training curricula for refugees, licensed with international bodies' },
   { icon: ShieldCheck, text: 'End-to-end digital compliance tracking and score generation' },
-  { icon: Database, text: 'Data intelligence to profile enterprises and map sector gaps' },
-  { icon: TrendingUp, text: 'Holistic growth pathway linking training directly to job creation' },
+  { icon: Database, text: 'Data intelligence to profile refugee and MSME enterprises and map sector gaps' },
+  { icon: TrendingUp, text: 'Holistic growth pathway linking refugee training directly to job creation' },
   { icon: Coins, text: 'Strategic linkages to funding, subsidies, and equipment financing' },
   { icon: Award, text: 'Strong alignment with national regulators (UNBS, UIRI)' },
 ]
 
 export default function WhyChooseUs() {
   return (
-    <section className="relative py-24 lg:py-32 bg-[#f0f9ff]">
+    <section className="relative py-16 sm:py-24 lg:py-32 bg-[#f0f9ff] overflow-hidden">
       <div className="section-padding">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
             <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
               className="relative"
@@ -50,8 +50,8 @@ export default function WhyChooseUs() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
@@ -59,19 +59,20 @@ export default function WhyChooseUs() {
                 Why Choose Us
               </span>
               <h2 className="heading-lg text-[#0f172a] mb-6">
-                The <span className="gradient-text">KBS</span> Advantage
+                The <span className="gradient-text">IBC</span> Advantage
               </h2>
               <p className="text-[#334155] mb-10 leading-relaxed">
                 We combine technical innovation, international curriculum partnerships, and deep regulatory expertise
-                to establish repeatable processes for growing and scaling sustainable MSMEs.
+                to train and empower refugees and MSMEs, establishing repeatable processes for growing and scaling
+                sustainable enterprises.
               </p>
 
               <div className="space-y-5">
                 {reasons.map((reason, index) => (
                   <motion.div
                     key={reason.text}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
+                    initial={{ opacity: 0, y: 16 }}
+                    whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.4, delay: index * 0.1 }}
                     className="flex items-center gap-4 group"

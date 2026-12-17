@@ -1,235 +1,256 @@
 -- ============================================================
--- Kinetic Business Solutions — Full Database Migration
--- Run this in phpMyAdmin → kinetic database → SQL tab
+-- Inskill Business Consultants — PostgreSQL / Neon migration
+-- Run this once in the Neon SQL editor (or psql) before starting
+-- the app. Drizzle's schema is the source of truth; this script
+-- creates all 17 tables. It is safe to re-run (IF NOT EXISTS).
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS `kinetic`
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE `kinetic`;
+-- Enums (MySQL ENUM columns become native PostgreSQL enums)
+DO $$ BEGIN
+  CREATE TYPE user_role AS ENUM ('user', 'admin');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+  CREATE TYPE client_status AS ENUM ('active', 'inactive');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+  CREATE TYPE ticket_status AS ENUM ('open', 'in_progress', 'resolved', 'closed');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+  CREATE TYPE ticket_priority AS ENUM ('low', 'medium', 'high', 'urgent');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+  CREATE TYPE invoice_status AS ENUM ('pending', 'paid', 'overdue', 'cancelled');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+  CREATE TYPE quotation_status AS ENUM ('draft', 'sent', 'accepted', 'rejected', 'expired');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+DO $$ BEGIN
+  CREATE TYPE project_status AS ENUM ('pending', 'in_progress', 'completed', 'on_hold');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- ── users ────────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `users` (
-  `id`                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `unionId`           VARCHAR(255)    NOT NULL UNIQUE,
-  `name`              VARCHAR(255),
-  `email`             VARCHAR(320)    UNIQUE,
-  `avatar`            TEXT,
-  `role`              ENUM('user','admin') NOT NULL DEFAULT 'user',
-  `passwordHash`      VARCHAR(255),
-  `resetToken`        VARCHAR(255),
-  `resetTokenExpires` DATETIME,
-  `createdAt`         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updatedAt`         DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `lastSignInAt`      DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS users (
+  id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "unionId"       varchar(255) NOT NULL UNIQUE,
+  name            varchar(255),
+  email           varchar(320) UNIQUE,
+  avatar          text,
+  role            user_role NOT NULL DEFAULT 'user',
+  "passwordHash"  varchar(255),
+  "resetToken"    varchar(255),
+  "resetTokenExpires" timestamp,
+  "createdAt"     timestamp NOT NULL DEFAULT now(),
+  "updatedAt"     timestamp NOT NULL DEFAULT now(),
+  "lastSignInAt"  timestamp NOT NULL DEFAULT now()
+);
 
 -- ── clients ──────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `clients` (
-  `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `userId`      BIGINT UNSIGNED,
-  `companyName` VARCHAR(255),
-  `phone`       VARCHAR(50),
-  `address`     TEXT,
-  `status`      ENUM('active','inactive') DEFAULT 'active',
-  `createdAt`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_clients_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS clients (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "userId"     bigint REFERENCES users(id),
+  "companyName" varchar(255),
+  phone        varchar(50),
+  address      text,
+  status       client_status DEFAULT 'active',
+  "createdAt"  timestamp NOT NULL DEFAULT now()
+);
 
 -- ── staff ────────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `staff` (
-  `id`        BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `name`      VARCHAR(255) NOT NULL,
-  `position`  VARCHAR(255) NOT NULL,
-  `bio`       TEXT,
-  `photo`     VARCHAR(500),
-  `linkedin`  VARCHAR(255),
-  `email`     VARCHAR(255),
-  `order`     INT DEFAULT 0,
-  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS staff (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name       varchar(255) NOT NULL,
+  position   varchar(255) NOT NULL,
+  bio        text,
+  photo      varchar(500),
+  linkedin   varchar(255),
+  email      varchar(255),
+  "order"    integer DEFAULT 0,
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── services ─────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `services` (
-  `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `title`       VARCHAR(255) NOT NULL,
-  `slug`        VARCHAR(255) NOT NULL UNIQUE,
-  `description` TEXT,
-  `icon`        VARCHAR(100),
-  `features`    JSON,
-  `order`       INT DEFAULT 0,
-  `isActive`    TINYINT(1) DEFAULT 1,
-  `createdAt`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS services (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title       varchar(255) NOT NULL,
+  slug        varchar(255) NOT NULL UNIQUE,
+  description text,
+  icon        varchar(100),
+  features    jsonb,
+  "order"     integer DEFAULT 0,
+  "isActive"  boolean DEFAULT true,
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── portfolio ────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `portfolio` (
-  `id`           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `title`        VARCHAR(255) NOT NULL,
-  `slug`         VARCHAR(255) NOT NULL UNIQUE,
-  `category`     ENUM('web','mobile','ai','networking','security') NOT NULL,
-  `description`  TEXT,
-  `image`        VARCHAR(500),
-  `technologies` JSON,
-  `clientName`   VARCHAR(255),
-  `isFeatured`   TINYINT(1) DEFAULT 0,
-  `createdAt`    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS portfolio (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title        varchar(255) NOT NULL,
+  slug         varchar(255) NOT NULL UNIQUE,
+  category     varchar(100) NOT NULL,
+  description  text,
+  image        varchar(500),
+  technologies jsonb,
+  "clientName" varchar(255),
+  "isFeatured" boolean DEFAULT false,
+  "createdAt"  timestamp NOT NULL DEFAULT now()
+);
+
+-- ── gallery_photos ───────────────────────────────────────────────
+-- `image` holds a path/URL or a compressed data URL from admin uploads;
+-- plain TEXT in PostgreSQL is effectively unlimited.
+CREATE TABLE IF NOT EXISTS gallery_photos (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title       varchar(255) NOT NULL,
+  description text,
+  category    varchar(100) DEFAULT 'Training',
+  image       text NOT NULL,
+  "order"     integer DEFAULT 0,
+  "isActive"  boolean DEFAULT true,
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── testimonials ─────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `testimonials` (
-  `id`        BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `userId`    BIGINT UNSIGNED,
-  `name`      VARCHAR(255) NOT NULL,
-  `position`  VARCHAR(255),
-  `company`   VARCHAR(255),
-  `content`   TEXT NOT NULL,
-  `avatar`    VARCHAR(500),
-  `rating`    INT DEFAULT 5,
-  `isActive`  TINYINT(1) DEFAULT 1,
-  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_testimonials_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS testimonials (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "userId"   bigint REFERENCES users(id),
+  name       varchar(255) NOT NULL,
+  position   varchar(255),
+  company    varchar(255),
+  content    text NOT NULL,
+  avatar     varchar(500),
+  rating     integer DEFAULT 5,
+  "isActive" boolean DEFAULT true,
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── blog_posts ───────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `blog_posts` (
-  `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `title`       VARCHAR(255) NOT NULL,
-  `slug`        VARCHAR(255) NOT NULL UNIQUE,
-  `excerpt`     TEXT,
-  `content`     TEXT,
-  `image`       VARCHAR(500),
-  `category`    VARCHAR(100),
-  `authorId`    BIGINT UNSIGNED,
-  `publishedAt` DATETIME,
-  `isPublished` TINYINT(1) DEFAULT 0,
-  `createdAt`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_blogposts_author` FOREIGN KEY (`authorId`) REFERENCES `users`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS blog_posts (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  title        varchar(255) NOT NULL,
+  slug         varchar(255) NOT NULL UNIQUE,
+  excerpt      text,
+  content      text,
+  image        varchar(500),
+  category     varchar(100),
+  "authorId"   bigint REFERENCES users(id),
+  "publishedAt" timestamp,
+  "isPublished" boolean DEFAULT false,
+  "createdAt"  timestamp NOT NULL DEFAULT now()
+);
 
 -- ── contact_messages ─────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `contact_messages` (
-  `id`        BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `name`      VARCHAR(255) NOT NULL,
-  `email`     VARCHAR(255) NOT NULL,
-  `phone`     VARCHAR(50),
-  `subject`   VARCHAR(255),
-  `message`   TEXT NOT NULL,
-  `isRead`    TINYINT(1) DEFAULT 0,
-  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name       varchar(255) NOT NULL,
+  email      varchar(255) NOT NULL,
+  phone      varchar(50),
+  subject    varchar(255),
+  message    text NOT NULL,
+  "isRead"   boolean DEFAULT false,
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── tickets ──────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `tickets` (
-  `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `clientId`    BIGINT UNSIGNED,
-  `title`       VARCHAR(255) NOT NULL,
-  `description` TEXT,
-  `status`      ENUM('open','in_progress','resolved','closed') DEFAULT 'open',
-  `priority`    ENUM('low','medium','high','urgent') DEFAULT 'medium',
-  `createdAt`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_tickets_client` FOREIGN KEY (`clientId`) REFERENCES `clients`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS tickets (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "clientId" bigint REFERENCES clients(id),
+  title      varchar(255) NOT NULL,
+  description text,
+  status     ticket_status DEFAULT 'open',
+  priority   ticket_priority DEFAULT 'medium',
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── ticket_replies ───────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `ticket_replies` (
-  `id`        BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `ticketId`  BIGINT UNSIGNED,
-  `userId`    BIGINT UNSIGNED,
-  `message`   TEXT NOT NULL,
-  `isStaff`   TINYINT(1) DEFAULT 0,
-  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_replies_ticket` FOREIGN KEY (`ticketId`) REFERENCES `tickets`(`id`),
-  CONSTRAINT `fk_replies_user`   FOREIGN KEY (`userId`)   REFERENCES `users`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS ticket_replies (
+  id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "ticketId" bigint REFERENCES tickets(id),
+  "userId"  bigint REFERENCES users(id),
+  message   text NOT NULL,
+  "isStaff" boolean DEFAULT false,
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── invoices ─────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `invoices` (
-  `id`            BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `clientId`      BIGINT UNSIGNED,
-  `invoiceNumber` VARCHAR(100) NOT NULL UNIQUE,
-  `amount`        DECIMAL(10,2) NOT NULL,
-  `status`        ENUM('pending','paid','overdue','cancelled') DEFAULT 'pending',
-  `dueDate`       DATETIME,
-  `paidAt`        DATETIME,
-  `description`   TEXT,
-  `createdAt`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_invoices_client` FOREIGN KEY (`clientId`) REFERENCES `clients`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS invoices (
+  id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "clientId"    bigint REFERENCES clients(id),
+  "invoiceNumber" varchar(100) NOT NULL UNIQUE,
+  amount        numeric(10,2) NOT NULL,
+  status        invoice_status DEFAULT 'pending',
+  "dueDate"     timestamp,
+  "paidAt"      timestamp,
+  description   text,
+  "createdAt"   timestamp NOT NULL DEFAULT now()
+);
 
 -- ── quotations ───────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `quotations` (
-  `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `clientId`    BIGINT UNSIGNED,
-  `quoteNumber` VARCHAR(100) NOT NULL UNIQUE,
-  `title`       VARCHAR(255) NOT NULL,
-  `amount`      DECIMAL(10,2),
-  `status`      ENUM('draft','sent','accepted','rejected','expired') DEFAULT 'draft',
-  `validUntil`  DATETIME,
-  `description` TEXT,
-  `createdAt`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_quotations_client` FOREIGN KEY (`clientId`) REFERENCES `clients`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS quotations (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "clientId"  bigint REFERENCES clients(id),
+  "quoteNumber" varchar(100) NOT NULL UNIQUE,
+  title       varchar(255) NOT NULL,
+  amount      numeric(10,2),
+  status      quotation_status DEFAULT 'draft',
+  "validUntil" timestamp,
+  description text,
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── projects ─────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `projects` (
-  `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `clientId`    BIGINT UNSIGNED,
-  `title`       VARCHAR(255) NOT NULL,
-  `description` TEXT,
-  `status`      ENUM('pending','in_progress','completed','on_hold') DEFAULT 'pending',
-  `progress`    INT DEFAULT 0,
-  `startDate`   DATETIME,
-  `endDate`     DATETIME,
-  `createdAt`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_projects_client` FOREIGN KEY (`clientId`) REFERENCES `clients`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS projects (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "clientId"  bigint REFERENCES clients(id),
+  title       varchar(255) NOT NULL,
+  description text,
+  status      project_status DEFAULT 'pending',
+  progress    integer DEFAULT 0,
+  "startDate" timestamp,
+  "endDate"   timestamp,
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── files ────────────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `files` (
-  `id`        BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `clientId`  BIGINT UNSIGNED,
-  `name`      VARCHAR(255) NOT NULL,
-  `path`      VARCHAR(500) NOT NULL,
-  `size`      INT,
-  `mimeType`  VARCHAR(100),
-  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_files_client` FOREIGN KEY (`clientId`) REFERENCES `clients`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS files (
+  id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "clientId" bigint REFERENCES clients(id),
+  name      varchar(255) NOT NULL,
+  path      varchar(500) NOT NULL,
+  size      integer,
+  "mimeType" varchar(100),
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── notifications ────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `notifications` (
-  `id`        BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `userId`    BIGINT UNSIGNED,
-  `title`     VARCHAR(255) NOT NULL,
-  `message`   TEXT,
-  `isRead`    TINYINT(1) DEFAULT 0,
-  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_notifications_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS notifications (
+  id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "userId"  bigint REFERENCES users(id),
+  title     varchar(255) NOT NULL,
+  message   text,
+  "isRead"  boolean DEFAULT false,
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── site_settings ────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `site_settings` (
-  `id`        BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `key`       VARCHAR(100) NOT NULL UNIQUE,
-  `value`     TEXT,
-  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS site_settings (
+  id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  key        varchar(100) NOT NULL UNIQUE,
+  value      text,
+  "createdAt" timestamp NOT NULL DEFAULT now(),
+  "updatedAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ── activity_logs ────────────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS `activity_logs` (
-  `id`         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `userId`     BIGINT UNSIGNED,
-  `action`     VARCHAR(255) NOT NULL,
-  `entityType` VARCHAR(100),
-  `entityId`   BIGINT UNSIGNED,
-  `metadata`   JSON,
-  `createdAt`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT `fk_logs_user` FOREIGN KEY (`userId`) REFERENCES `users`(`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS activity_logs (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  "userId"    bigint REFERENCES users(id),
+  action      varchar(255) NOT NULL,
+  "entityType" varchar(100),
+  "entityId"  bigint,
+  metadata    jsonb,
+  "createdAt" timestamp NOT NULL DEFAULT now()
+);
 
 -- ============================================================
--- Done! All 16 tables created successfully.
+-- Done! All 17 tables created successfully.
 -- ============================================================

@@ -27,7 +27,7 @@ export default function ResetPassword() {
     onSuccess: () => {
       setSuccess(true)
       setSubmitting(false)
-      toast.success('Password updated successfully!')
+      toast.success('Password updated successfully.')
       setTimeout(() => {
         navigate('/login')
       }, 3000)

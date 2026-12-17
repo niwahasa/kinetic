@@ -5,6 +5,7 @@ import { getDb } from "./queries/connection";
 import {
   services,
   portfolio,
+  galleryPhotos,
   testimonials,
   blogPosts,
   staff,
@@ -51,6 +52,42 @@ export const publicRouter = createRouter({
         const db = getDb();
         const result = await db.select().from(portfolio).where(eq(portfolio.slug, input.slug)).limit(1);
         return result[0] || null;
+      }),
+  }),
+
+  gallery: createRouter({
+    list: publicQuery
+      .input(
+        z
+          .object({
+            limit: z.number().min(1).max(50).default(12),
+            offset: z.number().min(0).default(0),
+          })
+          .optional(),
+      )
+      .query(async ({ input }) => {
+        const db = getDb();
+        const limit = input?.limit ?? 12;
+        const offset = input?.offset ?? 0;
+        const [photos, countResult] = await Promise.all([
+          db
+            .select()
+            .from(galleryPhotos)
+            .where(eq(galleryPhotos.isActive, true))
+            .orderBy(galleryPhotos.order, desc(galleryPhotos.createdAt))
+            .limit(limit)
+            .offset(offset),
+          db
+            .select({ count: sql<number>`count(*)::int` })
+            .from(galleryPhotos)
+            .where(eq(galleryPhotos.isActive, true)),
+        ]);
+        const total = Number(countResult[0]?.count || 0);
+        return {
+          photos,
+          total,
+          nextOffset: offset + photos.length < total ? offset + photos.length : null,
+        };
       }),
   }),
 

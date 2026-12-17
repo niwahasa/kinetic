@@ -22,7 +22,7 @@ export function useAuth(options?: UseAuthOptions) {
     error,
     refetch,
   } = trpc.auth.me.useQuery(undefined, {
-    staleTime: 1000 * 60 * 5,
+    staleTime: 0,
     retry: false,
   });
 

@@ -12,6 +12,7 @@ const navLinks = [
   { label: 'Services', href: '/#services' },
   { label: 'Partnerships', href: '/#partnerships' },
   { label: 'Work', href: '/#portfolio' },
+  { label: 'Gallery', href: '/#gallery' },
   { label: 'Team', href: '/#team' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/#contact' },
@@ -23,7 +24,7 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth()
   const location = useLocation()
   const { data: companyName } = trpc.public.settings.get.useQuery({ key: 'company_name' })
-  const displayCompanyName = companyName || 'Kinetic Business Solutions'
+  const displayCompanyName = companyName || 'Inskill Business Consultants'
 
 
   useEffect(() => {
@@ -62,12 +63,12 @@ export default function Navbar() {
         <div className="w-full section-padding flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0ea5e9] to-[#2563eb] flex items-center justify-center">
-              <span className="text-white font-bold text-sm">K</span>
+              <span className="text-white font-bold text-sm">I</span>
             </div>
             <span className="text-[#0f172a] font-semibold text-lg tracking-tight">
-              {displayCompanyName === 'Kinetic Business Solutions' ? (
+              {displayCompanyName === 'Inskill Business Consultants' ? (
                 <>
-                  Kinetic<span className="text-[#0ea5e9]">BS.</span>
+                  Inskill<span className="text-[#0ea5e9]">BC.</span>
                 </>
               ) : (
                 displayCompanyName
@@ -75,7 +76,7 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <div className="hidden lg:flex items-center gap-8">
+          <div className="hidden xl:flex items-center gap-6">
             {navLinks.map((link) => (
               <button
                 key={link.label}
@@ -87,7 +88,7 @@ export default function Navbar() {
             ))}
           </div>
 
-          <div className="hidden lg:flex items-center gap-4">
+          <div className="hidden xl:flex items-center gap-4">
             {isAuthenticated && user?.role === 'admin' && (
               <Link
                 to="/admin"
@@ -127,7 +128,7 @@ export default function Navbar() {
 
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden text-[#0f172a]"
+            className="xl:hidden shrink-0 text-[#0f172a]"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -141,7 +142,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-white/95 backdrop-blur-xl pt-24"
+            className="fixed inset-0 z-40 bg-white/95 backdrop-blur-xl pt-24 overflow-y-auto"
           >
             <div className="flex flex-col items-center gap-6 p-8">
               {navLinks.map((link) => (

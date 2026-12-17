@@ -1,29 +1,37 @@
 import {
-  mysqlTable,
-  mysqlEnum,
+  pgTable,
   varchar,
   text,
   timestamp,
-  datetime,
   bigint,
-  int,
+  integer,
   boolean,
-  json,
-  decimal,
-} from "drizzle-orm/mysql-core";
+  jsonb,
+  numeric,
+  pgEnum,
+} from "drizzle-orm/pg-core";
 
-const pk = () => bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey();
+const pk = () => bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity();
+const ref = (name: string) => bigint(name, { mode: "number" });
 
-export const users = mysqlTable("users", {
+export const userRole = pgEnum("user_role", ["user", "admin"]);
+export const clientStatus = pgEnum("client_status", ["active", "inactive"]);
+export const ticketStatus = pgEnum("ticket_status", ["open", "in_progress", "resolved", "closed"]);
+export const ticketPriority = pgEnum("ticket_priority", ["low", "medium", "high", "urgent"]);
+export const invoiceStatus = pgEnum("invoice_status", ["pending", "paid", "overdue", "cancelled"]);
+export const quotationStatus = pgEnum("quotation_status", ["draft", "sent", "accepted", "rejected", "expired"]);
+export const projectStatus = pgEnum("project_status", ["pending", "in_progress", "completed", "on_hold"]);
+
+export const users = pgTable("users", {
   id: pk(),
   unionId: varchar("unionId", { length: 255 }).notNull().unique(),
   name: varchar("name", { length: 255 }),
   email: varchar("email", { length: 320 }).unique(),
   avatar: text("avatar"),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: userRole("role").default("user").notNull(),
   passwordHash: varchar("passwordHash", { length: 255 }),
   resetToken: varchar("resetToken", { length: 255 }),
-  resetTokenExpires: datetime("resetTokenExpires"),
+  resetTokenExpires: timestamp("resetTokenExpires"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt")
     .defaultNow()
@@ -32,17 +40,17 @@ export const users = mysqlTable("users", {
   lastSignInAt: timestamp("lastSignInAt").defaultNow().notNull(),
 });
 
-export const clients = mysqlTable("clients", {
+export const clients = pgTable("clients", {
   id: pk(),
-  userId: bigint("userId", { mode: "number", unsigned: true }).references(() => users.id),
+  userId: ref("userId").references(() => users.id),
   companyName: varchar("companyName", { length: 255 }),
   phone: varchar("phone", { length: 50 }),
   address: text("address"),
-  status: mysqlEnum("status", ["active", "inactive"]).default("active"),
+  status: clientStatus("status").default("active"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const staff = mysqlTable("staff", {
+export const staff = pgTable("staff", {
   id: pk(),
   name: varchar("name", { length: 255 }).notNull(),
   position: varchar("position", { length: 255 }).notNull(),
@@ -50,49 +58,61 @@ export const staff = mysqlTable("staff", {
   photo: varchar("photo", { length: 500 }),
   linkedin: varchar("linkedin", { length: 255 }),
   email: varchar("email", { length: 255 }),
-  order: int("order").default(0),
+  order: integer("order").default(0),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const services = mysqlTable("services", {
+export const services = pgTable("services", {
   id: pk(),
   title: varchar("title", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
   description: text("description"),
   icon: varchar("icon", { length: 100 }),
-  features: json("features"),
-  order: int("order").default(0),
+  features: jsonb("features"),
+  order: integer("order").default(0),
   isActive: boolean("isActive").default(true),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const portfolio = mysqlTable("portfolio", {
+export const portfolio = pgTable("portfolio", {
   id: pk(),
   title: varchar("title", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
-  category: mysqlEnum("category", ["web", "mobile", "ai", "networking", "security"]).notNull(),
+  category: varchar("category", { length: 100 }).notNull(),
   description: text("description"),
   image: varchar("image", { length: 500 }),
-  technologies: json("technologies"),
+  technologies: jsonb("technologies"),
   clientName: varchar("clientName", { length: 255 }),
   isFeatured: boolean("isFeatured").default(false),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const testimonials = mysqlTable("testimonials", {
+export const galleryPhotos = pgTable("gallery_photos", {
   id: pk(),
-  userId: bigint("userId", { mode: "number", unsigned: true }).references(() => users.id),
+  title: varchar("title", { length: 255 }).notNull(),
+  description: text("description"),
+  category: varchar("category", { length: 100 }).default("Training"),
+  // Image path/URL or a compressed data URL from an admin upload.
+  image: text("image").notNull(),
+  order: integer("order").default(0),
+  isActive: boolean("isActive").default(true),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export const testimonials = pgTable("testimonials", {
+  id: pk(),
+  userId: ref("userId").references(() => users.id),
   name: varchar("name", { length: 255 }).notNull(),
   position: varchar("position", { length: 255 }),
   company: varchar("company", { length: 255 }),
   content: text("content").notNull(),
   avatar: varchar("avatar", { length: 500 }),
-  rating: int("rating").default(5),
+  rating: integer("rating").default(5),
   isActive: boolean("isActive").default(true),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const blogPosts = mysqlTable("blog_posts", {
+export const blogPosts = pgTable("blog_posts", {
   id: pk(),
   title: varchar("title", { length: 255 }).notNull(),
   slug: varchar("slug", { length: 255 }).notNull().unique(),
@@ -100,13 +120,13 @@ export const blogPosts = mysqlTable("blog_posts", {
   content: text("content"),
   image: varchar("image", { length: 500 }),
   category: varchar("category", { length: 100 }),
-  authorId: bigint("authorId", { mode: "number", unsigned: true }).references(() => users.id),
-  publishedAt: datetime("publishedAt"),
+  authorId: ref("authorId").references(() => users.id),
+  publishedAt: timestamp("publishedAt"),
   isPublished: boolean("isPublished").default(false),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const contactMessages = mysqlTable("contact_messages", {
+export const contactMessages = pgTable("contact_messages", {
   id: pk(),
   name: varchar("name", { length: 255 }).notNull(),
   email: varchar("email", { length: 255 }).notNull(),
@@ -117,81 +137,81 @@ export const contactMessages = mysqlTable("contact_messages", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const tickets = mysqlTable("tickets", {
+export const tickets = pgTable("tickets", {
   id: pk(),
-  clientId: bigint("clientId", { mode: "number", unsigned: true }).references(() => clients.id),
+  clientId: ref("clientId").references(() => clients.id),
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),
-  status: mysqlEnum("status", ["open", "in_progress", "resolved", "closed"]).default("open"),
-  priority: mysqlEnum("priority", ["low", "medium", "high", "urgent"]).default("medium"),
+  status: ticketStatus("status").default("open"),
+  priority: ticketPriority("priority").default("medium"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const ticketReplies = mysqlTable("ticket_replies", {
+export const ticketReplies = pgTable("ticket_replies", {
   id: pk(),
-  ticketId: bigint("ticketId", { mode: "number", unsigned: true }).references(() => tickets.id),
-  userId: bigint("userId", { mode: "number", unsigned: true }).references(() => users.id),
+  ticketId: ref("ticketId").references(() => tickets.id),
+  userId: ref("userId").references(() => users.id),
   message: text("message").notNull(),
   isStaff: boolean("isStaff").default(false),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const invoices = mysqlTable("invoices", {
+export const invoices = pgTable("invoices", {
   id: pk(),
-  clientId: bigint("clientId", { mode: "number", unsigned: true }).references(() => clients.id),
+  clientId: ref("clientId").references(() => clients.id),
   invoiceNumber: varchar("invoiceNumber", { length: 100 }).notNull().unique(),
-  amount: decimal("amount", { precision: 10, scale: 2 }).notNull(),
-  status: mysqlEnum("status", ["pending", "paid", "overdue", "cancelled"]).default("pending"),
-  dueDate: datetime("dueDate"),
-  paidAt: datetime("paidAt"),
+  amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
+  status: invoiceStatus("status").default("pending"),
+  dueDate: timestamp("dueDate"),
+  paidAt: timestamp("paidAt"),
   description: text("description"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const quotations = mysqlTable("quotations", {
+export const quotations = pgTable("quotations", {
   id: pk(),
-  clientId: bigint("clientId", { mode: "number", unsigned: true }).references(() => clients.id),
+  clientId: ref("clientId").references(() => clients.id),
   quoteNumber: varchar("quoteNumber", { length: 100 }).notNull().unique(),
   title: varchar("title", { length: 255 }).notNull(),
-  amount: decimal("amount", { precision: 10, scale: 2 }),
-  status: mysqlEnum("status", ["draft", "sent", "accepted", "rejected", "expired"]).default("draft"),
-  validUntil: datetime("validUntil"),
+  amount: numeric("amount", { precision: 10, scale: 2 }),
+  status: quotationStatus("status").default("draft"),
+  validUntil: timestamp("validUntil"),
   description: text("description"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const projects = mysqlTable("projects", {
+export const projects = pgTable("projects", {
   id: pk(),
-  clientId: bigint("clientId", { mode: "number", unsigned: true }).references(() => clients.id),
+  clientId: ref("clientId").references(() => clients.id),
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description"),
-  status: mysqlEnum("status", ["pending", "in_progress", "completed", "on_hold"]).default("pending"),
-  progress: int("progress").default(0),
-  startDate: datetime("startDate"),
-  endDate: datetime("endDate"),
+  status: projectStatus("status").default("pending"),
+  progress: integer("progress").default(0),
+  startDate: timestamp("startDate"),
+  endDate: timestamp("endDate"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const files = mysqlTable("files", {
+export const files = pgTable("files", {
   id: pk(),
-  clientId: bigint("clientId", { mode: "number", unsigned: true }).references(() => clients.id),
+  clientId: ref("clientId").references(() => clients.id),
   name: varchar("name", { length: 255 }).notNull(),
   path: varchar("path", { length: 500 }).notNull(),
-  size: int("size"),
+  size: integer("size"),
   mimeType: varchar("mimeType", { length: 100 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const notifications = mysqlTable("notifications", {
+export const notifications = pgTable("notifications", {
   id: pk(),
-  userId: bigint("userId", { mode: "number", unsigned: true }).references(() => users.id),
+  userId: ref("userId").references(() => users.id),
   title: varchar("title", { length: 255 }).notNull(),
   message: text("message"),
   isRead: boolean("isRead").default(false),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const siteSettings = mysqlTable("site_settings", {
+export const siteSettings = pgTable("site_settings", {
   id: pk(),
   key: varchar("key", { length: 100 }).notNull().unique(),
   value: text("value"),
@@ -202,13 +222,13 @@ export const siteSettings = mysqlTable("site_settings", {
     .$onUpdate(() => new Date()),
 });
 
-export const activityLogs = mysqlTable("activity_logs", {
+export const activityLogs = pgTable("activity_logs", {
   id: pk(),
-  userId: bigint("userId", { mode: "number", unsigned: true }).references(() => users.id),
+  userId: ref("userId").references(() => users.id),
   action: varchar("action", { length: 255 }).notNull(),
   entityType: varchar("entityType", { length: 100 }),
-  entityId: bigint("entityId", { mode: "number", unsigned: true }),
-  metadata: json("metadata"),
+  entityId: bigint("entityId", { mode: "number" }),
+  metadata: jsonb("metadata"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
@@ -218,6 +238,7 @@ export type Client = typeof clients.$inferSelect;
 export type Staff = typeof staff.$inferSelect;
 export type Service = typeof services.$inferSelect;
 export type PortfolioItem = typeof portfolio.$inferSelect;
+export type GalleryPhoto = typeof galleryPhotos.$inferSelect;
 export type Testimonial = typeof testimonials.$inferSelect;
 export type BlogPost = typeof blogPosts.$inferSelect;
 export type ContactMessage = typeof contactMessages.$inferSelect;

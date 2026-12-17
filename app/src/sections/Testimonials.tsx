@@ -9,7 +9,7 @@ const fallbackTestimonials = [
     name: 'Robert Katureebe',
     position: 'Program Manager',
     company: 'NSSF Hi-Innovator',
-    content: 'Partnering with Kinetic Business Solutions on the Digital Compliance Platform has streamlined our SME selection. We can now track readiness in real time.',
+    content: 'Partnering with Inskill Business Consultants on the Digital Compliance Platform has streamlined our SME selection. We can now track readiness in real time.',
     rating: 5,
     avatar: '',
   },
@@ -27,7 +27,7 @@ const fallbackTestimonials = [
     name: 'Michael Kasule',
     position: 'Founder',
     company: 'Kasule Light Manufacturing Ltd',
-    content: 'Through KBS, we accessed shared production facilities, trained our team in digital skills, and secured our UNBS Q-Mark certification. Our production has doubled.',
+    content: 'Through IBC, we accessed shared production facilities, trained our team in digital skills, and secured our UNBS Q-Mark certification. Our production has doubled.',
     rating: 5,
     avatar: '',
   },
@@ -80,7 +80,7 @@ export default function Testimonials() {
   }
 
   return (
-    <section className="relative py-24 lg:py-32 bg-white">
+    <section className="relative py-16 sm:py-24 lg:py-32 bg-white">
       <div className="section-padding">
         <div className="max-w-5xl mx-auto">
           <motion.div
@@ -88,7 +88,7 @@ export default function Testimonials() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="text-center mb-10 sm:mb-16"
           >
             <span className="text-[#0ea5e9] text-sm font-medium uppercase tracking-wider mb-4 block">
               Testimonials
@@ -109,7 +109,7 @@ export default function Testimonials() {
                   animate="center"
                   exit="exit"
                   transition={{ duration: 0.5, ease: 'easeInOut' }}
-                  className="glass-card p-8 lg:p-12 text-center"
+                  className="glass-card p-5 sm:p-8 lg:p-12 text-center"
                 >
                   <Quote className="w-10 h-10 text-[#0ea5e9]/30 mx-auto mb-6" />
                   <p className="text-[#0f172a] text-lg lg:text-xl leading-relaxed mb-8 max-w-3xl mx-auto">
@@ -120,7 +120,7 @@ export default function Testimonials() {
                       <Star key={i} className="w-5 h-5 fill-[#0ea5e9] text-[#0ea5e9]" />
                     ))}
                   </div>
-                  <div className="flex items-center justify-center gap-4">
+                  <div className="flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
                     <div className="w-12 h-12 rounded-full overflow-hidden bg-slate-100 flex items-center justify-center text-[#0ea5e9] font-semibold">
                       {testimonials[current].avatar ? (
                         <img
@@ -132,7 +132,7 @@ export default function Testimonials() {
                         testimonials[current].name.charAt(0)
                       )}
                     </div>
-                    <div className="text-left">
+                    <div className="text-center sm:text-left">
                       <p className="text-[#0f172a] font-semibold">{testimonials[current].name}</p>
                       <p className="text-[#475569] text-sm">
                         {testimonials[current].position}, {testimonials[current].company}

@@ -8,6 +8,7 @@ import {
   staff,
   services,
   portfolio,
+  galleryPhotos,
   testimonials,
   blogPosts,
   contactMessages,
@@ -19,6 +20,21 @@ import {
   activityLogs,
   notifications,
 } from "@db/schema";
+
+// A gallery image is an existing site path, an http(s) URL, or a compressed
+// data URL produced by the dashboard's file upload (resized before saving).
+const galleryImageSchema = z
+  .string()
+  .min(1)
+  .max(3_000_000)
+  .refine(
+    (v) =>
+      v.startsWith("/") ||
+      v.startsWith("http://") ||
+      v.startsWith("https://") ||
+      /^data:image\/(jpeg|png|webp|gif);base64,/.test(v),
+    { message: "Image must be a path/URL or an uploaded image" },
+  );
 
 export const adminRouter = createRouter({
   dashboard: createRouter({
@@ -71,22 +87,22 @@ export const adminRouter = createRouter({
 
         const monthlyProjects = await db
           .select({
-            month: sql<string>`DATE_FORMAT(createdAt, '%Y-%m')`,
+            month: sql<string>`to_char("createdAt", 'YYYY-MM')`,
             count: count(),
           })
           .from(projects)
-          .groupBy(sql`DATE_FORMAT(createdAt, '%Y-%m')`)
-          .orderBy(sql`DATE_FORMAT(createdAt, '%Y-%m')`);
+          .groupBy(sql`to_char("createdAt", 'YYYY-MM')`)
+          .orderBy(sql`to_char("createdAt", 'YYYY-MM')`);
 
         const monthlyRevenue = await db
           .select({
-            month: sql<string>`DATE_FORMAT(createdAt, '%Y-%m')`,
+            month: sql<string>`to_char("createdAt", 'YYYY-MM')`,
             total: sql<number>`COALESCE(SUM(amount), 0)`,
           })
           .from(invoices)
           .where(eq(invoices.status, "paid"))
-          .groupBy(sql`DATE_FORMAT(createdAt, '%Y-%m')`)
-          .orderBy(sql`DATE_FORMAT(createdAt, '%Y-%m')`);
+          .groupBy(sql`to_char("createdAt", 'YYYY-MM')`)
+          .orderBy(sql`to_char("createdAt", 'YYYY-MM')`);
 
         return { monthlyProjects, monthlyRevenue };
       }),
@@ -311,6 +327,63 @@ export const adminRouter = createRouter({
       .mutation(async ({ input }) => {
         const db = getDb();
         await db.delete(portfolio).where(eq(portfolio.id, input.id));
+        return { success: true };
+      }),
+  }),
+
+  gallery: createRouter({
+    list: adminQuery.query(async () => {
+      const db = getDb();
+      return db
+        .select()
+        .from(galleryPhotos)
+        .orderBy(galleryPhotos.order, desc(galleryPhotos.createdAt));
+    }),
+
+    create: adminQuery
+      .input(
+        z.object({
+          title: z.string().min(1),
+          description: z.string().optional(),
+          category: z.string().optional(),
+          image: galleryImageSchema,
+          isActive: z.boolean().optional(),
+        }),
+      )
+      .mutation(async ({ input }) => {
+        const db = getDb();
+        const galleryCount = await db
+          .select({ count: count() })
+          .from(galleryPhotos);
+        const nextOrder = (galleryCount[0]?.count || 0) + 1;
+
+        await db.insert(galleryPhotos).values({ ...input, order: nextOrder });
+        return { success: true };
+      }),
+
+    update: adminQuery
+      .input(
+        z.object({
+          id: z.number(),
+          title: z.string().optional(),
+          description: z.string().optional(),
+          category: z.string().optional(),
+          image: galleryImageSchema.optional(),
+          isActive: z.boolean().optional(),
+        }),
+      )
+      .mutation(async ({ input }) => {
+        const db = getDb();
+        const { id, ...data } = input;
+        await db.update(galleryPhotos).set(data).where(eq(galleryPhotos.id, id));
+        return { success: true };
+      }),
+
+    delete: adminQuery
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        const db = getDb();
+        await db.delete(galleryPhotos).where(eq(galleryPhotos.id, input.id));
         return { success: true };
       }),
   }),

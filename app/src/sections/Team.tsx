@@ -4,33 +4,25 @@ import { trpc } from '@/providers/trpc'
 
 const fallbackTeam = [
   {
-    name: "Mr. Simon Matama",
-    position: "Team Lead",
-    bio: "Leads the development of mobile e-learning tools and digital skilling curriculums in host communities.",
-    photo: '/staff-1.jpg',
-    linkedin: 'https://linkedin.com',
-    email: 'simon@kineticbusiness.co',
-  },
-  {
     name: "Mr. Max Mugarura",
-    position: "BDS Manager",
+    position: "Director",
     bio: "Coordinates the Business Transformation Training curriculum and partnerships with international standards bodies.",
     photo: '/staff-2.jpg',
     linkedin: 'https://linkedin.com',
-    email: 'max@kineticbusiness.co',
+    email: 'max@inskillconsultants.com',
   },
   {
     name: "Mr. Mugisha Emmanuel",
     position: "Technical Director",
-    bio: "Specializes in scaling digital compliance platforms and data intelligence architectures for MSMEs.",
-    photo: '/staff-3.jpg',
+    bio: "AI expert specializing in scaling digital compliance platforms and data intelligence architectures for MSMEs.",
+    photo: '/emma.jpeg',
     linkedin: 'https://linkedin.com',
-    email: 'emmanuel@kineticbusiness.co',
+    email: 'emmanuel@inskillconsultants.com',
   },
 ]
 
-const fallbackPhotosByName = new Map(
-  fallbackTeam.map((member) => [member.name, member.photo]),
+const fallbackByName = new Map(
+  fallbackTeam.map((member) => [member.name, member]),
 )
 
 const teamOrderByName = new Map(
@@ -42,15 +34,22 @@ export default function Team() {
 
   const teamMembers = apiStaff && apiStaff.length > 0
     ? apiStaff
+        // Simon is removed from this section, even if an existing DB row still returns him.
+        .filter((s) => !s.name.toLowerCase().includes('simon matama'))
         .slice(0, fallbackTeam.length)
-        .map((s) => ({
-          name: s.name,
-          position: s.position,
-          bio: s.bio || '',
-          photo: s.photo || fallbackPhotosByName.get(s.name) || '/staff-1.jpg',
-          linkedin: s.linkedin || '#',
-          email: s.email || '',
-        }))
+        .map((s) => {
+          const fallback = fallbackByName.get(s.name)
+          return {
+            name: s.name,
+            // Prefer the updated fallback title/bio/photo so a not-yet-reseeded DB row
+            // cannot revert Max's Director title or Emmanuel's AI-expert bio/photo.
+            position: fallback?.position || s.position,
+            bio: fallback?.bio || s.bio || '',
+            photo: fallback?.photo || s.photo || '/staff-2.jpg',
+            linkedin: s.linkedin || fallback?.linkedin || '#',
+            email: s.email || fallback?.email || '',
+          }
+        })
         .sort(
           (a, b) =>
             (teamOrderByName.get(a.name) ?? fallbackTeam.length) -
@@ -59,7 +58,7 @@ export default function Team() {
     : fallbackTeam
 
   return (
-    <section id="team" className="relative py-24 lg:py-32 bg-[#f0f9ff]">
+    <section id="team" className="relative py-16 sm:py-24 lg:py-32 bg-[#f0f9ff]">
       <div className="section-padding">
         <div className="max-w-7xl mx-auto">
           <motion.div
@@ -67,7 +66,7 @@ export default function Team() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="text-center mb-10 sm:mb-16"
           >
             <span className="text-[#0ea5e9] text-sm font-medium uppercase tracking-wider mb-4 block">
               Our Team
@@ -76,12 +75,12 @@ export default function Team() {
               Meet the <span className="gradient-text">Experts</span>
             </h2>
             <p className="text-[#334155] max-w-2xl mx-auto">
-              A collective of designers, engineers, and dreamers dedicated to delivering
-              exceptional technology solutions.
+              A collective of designers, engineers, and dreamers dedicated to training and
+              empowering refugees and MSMEs through exceptional technology solutions.
             </p>
           </motion.div>
 
-          <div className="grid sm:grid-cols-3 gap-6 max-w-5xl mx-auto">
+          <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
             {teamMembers.map((member, index) => (
               <motion.div
                 key={member.name}
@@ -89,9 +88,9 @@ export default function Team() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="group"
+                className="group h-full"
               >
-                <div className="glass-card overflow-hidden hover:border-[#0ea5e9]/30 transition-all duration-500">
+                <div className="glass-card h-full overflow-hidden hover:border-[#0ea5e9]/30 transition-all duration-500">
                   <div className="relative aspect-square overflow-hidden">
                     <img
                       src={member.photo}

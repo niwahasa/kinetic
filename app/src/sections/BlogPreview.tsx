@@ -53,7 +53,7 @@ export default function BlogPreview() {
     : fallbackPosts
 
   return (
-    <section className="relative py-24 lg:py-32 bg-[#f0f9ff]">
+    <section className="relative py-16 sm:py-24 lg:py-32 bg-[#f0f9ff]">
       <div className="section-padding">
         <div className="max-w-7xl mx-auto">
           <motion.div

@@ -7,7 +7,7 @@ import { createContext } from "./context";
 import { env } from "./lib/env";
 import { createOAuthCallbackHandler } from "./sso/auth";
 import { Paths } from "@contracts/constants";
-import { handleGoogleRedirect, handleGoogleCallback, handleGoogleMockConsent } from "./sso/google";
+import { handleGoogleRedirect, handleGoogleCallback } from "./sso/google";
 
 const app = new Hono<{ Bindings: HttpBindings }>();
 
@@ -15,7 +15,6 @@ app.use(bodyLimit({ maxSize: 50 * 1024 * 1024 }));
 app.get(Paths.oauthCallback, createOAuthCallbackHandler());
 app.get("/api/auth/google", handleGoogleRedirect);
 app.get("/api/auth/google/callback", handleGoogleCallback);
-app.get("/api/auth/google/mock-consent", handleGoogleMockConsent);
 app.use("/api/trpc/*", async (c) => {
   return fetchRequestHandler({
     endpoint: "/api/trpc",

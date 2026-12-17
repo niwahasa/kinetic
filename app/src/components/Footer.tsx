@@ -10,9 +10,9 @@ const footerLinks = {
     { label: 'Blog', href: '/blog' },
   ],
   services: [
-    { label: 'Quality Readiness Academy', href: '/#services' },
-    { label: 'Digital Compliance Platform', href: '/#services' },
-    { label: 'MSME Data Intelligence', href: '/#services' },
+    { label: 'Quality Readiness', href: '/#services' },
+    { label: 'Digital Solutions', href: '/#services' },
+    { label: 'MSME Data', href: '/#services' },
     { label: 'Strategic Partnerships', href: '/#partnerships' },
   ],
   legal: [
@@ -28,7 +28,7 @@ export default function Footer() {
   const { data: companyPhone } = trpc.public.settings.get.useQuery({ key: 'company_phone' })
   const { data: companyAddress } = trpc.public.settings.get.useQuery({ key: 'company_address' })
 
-  const displayCompanyName = companyName || 'Kinetic Business Solutions'
+  const displayCompanyName = companyName || 'Inskill Business Consultants'
 
   return (
     <footer className="relative bg-slate-50 border-t border-sky-100">
@@ -37,12 +37,12 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <div className="flex items-center gap-2 mb-6">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0ea5e9] to-[#2563eb] flex items-center justify-center">
-                <span className="text-white font-bold text-sm">K</span>
+                <span className="text-white font-bold text-sm">I</span>
               </div>
               <span className="text-[#0f172a] font-semibold text-lg">
-                {displayCompanyName === 'Kinetic Business Solutions' ? (
+                {displayCompanyName === 'Inskill Business Consultants' ? (
                   <>
-                    Kinetic<span className="text-[#0ea5e9]">BS.</span>
+                    Inskill<span className="text-[#0ea5e9]">BC.</span>
                   </>
                 ) : (
                   displayCompanyName
@@ -50,7 +50,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-[#475569] text-sm leading-relaxed mb-6">
-              Bridging the SME development gap with digital compliance, Quality Readiness Academy, and MSME data intelligence.
+              Training and empowering refugees in refugee-hosting communities and urban settlements through Quality Readiness, AI-powered Digital Solutions, and MSME Data.
             </p>
             <div className="flex items-center gap-3">
               <a href="#" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-[#475569] hover:bg-[#0ea5e9]/10 hover:text-[#0ea5e9] transition-all">
@@ -102,7 +102,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-[#0ea5e9] shrink-0" />
-                <span className="text-[#475569] text-sm">{companyEmail || 'info@kineticbusiness.co'}</span>
+                <span className="text-[#475569] text-sm">{companyEmail || 'info@inskillconsultants.com'}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-[#0ea5e9] shrink-0" />

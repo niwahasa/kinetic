@@ -6,6 +6,7 @@ import {
   Settings, LogOut, Shield, BarChart3, Briefcase,
   Star, BookOpen, Code, Ticket,
   TrendingUp, Trash2, CheckCircle, Plus, Pencil, Save, X,
+  Image as ImageIcon,
 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { trpc } from '@/providers/trpc'
@@ -36,7 +37,7 @@ ChartJS.register(
   Legend
 )
 
-type Tab = 'dashboard' | 'users' | 'contacts' | 'tickets' | 'services' | 'portfolio' | 'testimonials' | 'blog' | 'settings'
+type Tab = 'dashboard' | 'users' | 'contacts' | 'tickets' | 'services' | 'portfolio' | 'gallery' | 'testimonials' | 'blog' | 'settings'
 
 const sidebarItems: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -45,6 +46,7 @@ const sidebarItems: { id: Tab; label: string; icon: React.ComponentType<{ classN
   { id: 'tickets', label: 'Support Tickets', icon: Ticket },
   { id: 'services', label: 'Services', icon: Code },
   { id: 'portfolio', label: 'Portfolio', icon: Briefcase },
+  { id: 'gallery', label: 'Photo Gallery', icon: ImageIcon },
   { id: 'testimonials', label: 'Testimonials', icon: Star },
   { id: 'blog', label: 'Blog Posts', icon: BookOpen },
   { id: 'settings', label: 'Settings', icon: Settings },
@@ -68,7 +70,7 @@ const statusColors: Record<string, string> = {
 
 // ── Reusable modal styles ──────────────────────────────────────
 const modalOverlayCls = 'fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4'
-const modalCls = 'bg-[#111111] border border-white/10 rounded-2xl p-6 w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto'
+const modalCls = 'bg-[#111111] border border-white/10 rounded-2xl p-4 sm:p-6 w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto'
 const inputCls = 'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-[#fffdf5] placeholder-[#d6cbab]/30 focus:outline-none focus:border-[#0ea5e9]/50 focus:ring-1 focus:ring-[#0ea5e9]/20 transition-all'
 const labelCls = 'block text-xs font-semibold text-[#d6cbab]/70 uppercase tracking-wider mb-1.5'
 
@@ -88,7 +90,7 @@ function ServiceDialog({ item, onClose }: { item: ServiceItem | null; onClose: (
 
   const createMutation = trpc.admin.services.create.useMutation({
     onSuccess: () => {
-      toast.success('Service created!')
+      toast.success('Service created.')
       utils.admin.services.list.invalidate()
       utils.public.services.list.invalidate()
       onClose()
@@ -97,7 +99,7 @@ function ServiceDialog({ item, onClose }: { item: ServiceItem | null; onClose: (
   })
   const updateMutation = trpc.admin.services.update.useMutation({
     onSuccess: () => {
-      toast.success('Service updated!')
+      toast.success('Service updated.')
       utils.admin.services.list.invalidate()
       utils.public.services.list.invalidate()
       onClose()
@@ -184,7 +186,7 @@ function PortfolioDialog({ item, onClose }: { item: PortfolioItem | null; onClos
 
   const createMutation = trpc.admin.portfolio.create.useMutation({
     onSuccess: () => {
-      toast.success('Portfolio item created!')
+      toast.success('Portfolio item created.')
       utils.admin.portfolio.list.invalidate()
       utils.public.portfolio.list.invalidate()
       onClose()
@@ -193,7 +195,7 @@ function PortfolioDialog({ item, onClose }: { item: PortfolioItem | null; onClos
   })
   const updateMutation = trpc.admin.portfolio.update.useMutation({
     onSuccess: () => {
-      toast.success('Portfolio item updated!')
+      toast.success('Portfolio item updated.')
       utils.admin.portfolio.list.invalidate()
       utils.public.portfolio.list.invalidate()
       onClose()
@@ -272,6 +274,151 @@ function PortfolioDialog({ item, onClose }: { item: PortfolioItem | null; onClos
   )
 }
 
+// ── Gallery Dialog ─────────────────────────────────────────────
+type GalleryItem = { id: number; title: string; description?: string | null; category?: string | null; image?: string | null; order?: number | null; isActive?: boolean | null }
+
+const galleryCategories = ['Training', 'Events', 'Activities', 'Community', 'Other']
+
+// Resize an uploaded photo in the browser (max 1600px side, JPEG) so the
+// stored data URL stays small enough to save and serve from the database.
+async function fileToDataUrl(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file)
+  const maxSide = 1600
+  const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Could not process the selected photo.')
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+  return canvas.toDataURL('image/jpeg', 0.82)
+}
+
+function GalleryDialog({ item, onClose }: { item: GalleryItem | null; onClose: () => void }) {
+  const utils = trpc.useUtils()
+  const [title, setTitle] = useState(item?.title ?? '')
+  const [description, setDescription] = useState(item?.description ?? '')
+  const [category, setCategory] = useState(item?.category ?? 'Training')
+  const [image, setImage] = useState(item?.image ?? '')
+  const [isActive, setIsActive] = useState(item?.isActive ?? true)
+  const [uploading, setUploading] = useState(false)
+
+  const createMutation = trpc.admin.gallery.create.useMutation({
+    onSuccess: () => {
+      toast.success('Photo added to the gallery.')
+      utils.admin.gallery.list.invalidate()
+      utils.public.gallery.list.invalidate()
+      onClose()
+    },
+    onError: (e) => toast.error(e.message),
+  })
+  const updateMutation = trpc.admin.gallery.update.useMutation({
+    onSuccess: () => {
+      toast.success('Photo updated.')
+      utils.admin.gallery.list.invalidate()
+      utils.public.gallery.list.invalidate()
+      onClose()
+    },
+    onError: (e) => toast.error(e.message),
+  })
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please choose an image file.')
+      return
+    }
+    setUploading(true)
+    try {
+      setImage(await fileToDataUrl(file))
+    } catch {
+      toast.error('Could not process that photo. Please try another image.')
+    } finally {
+      setUploading(false)
+      e.target.value = ''
+    }
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!image.trim()) {
+      toast.error('Upload a photo or paste an image URL first.')
+      return
+    }
+    if (item) {
+      updateMutation.mutate({ id: item.id, title, description, category, image, isActive })
+    } else {
+      createMutation.mutate({ title, description, category, image, isActive })
+    }
+  }
+
+  const isPending = uploading || createMutation.isPending || updateMutation.isPending
+
+  return (
+    <div className={modalOverlayCls} onClick={onClose}>
+      <div className={modalCls} onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-lg font-bold text-[#fffdf5]">{item ? 'Edit Photo' : 'Add Photo'}</h2>
+          <button onClick={onClose} className="text-[#d6cbab]/50 hover:text-[#fffdf5] transition-colors"><X className="w-5 h-5" /></button>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className={labelCls}>Photo File</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFile}
+              className="block w-full text-sm text-[#d6cbab]/70 file:mr-3 file:rounded-lg file:border-0 file:bg-[#0ea5e9] file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#0a0a0a] file:cursor-pointer"
+            />
+            <p className="text-xs text-[#d6cbab]/40 mt-1.5">
+              {uploading ? 'Processing photo...' : 'Upload a photo. It is resized automatically, then appears on the website when you save. Or paste an image URL/path below.'}
+            </p>
+          </div>
+          {image && (
+            <img src={image} alt="Gallery preview" className="w-full aspect-video object-cover rounded-xl border border-white/10" />
+          )}
+          <div>
+            <label className={labelCls}>Image URL / Path</label>
+            <input
+              className={inputCls}
+              value={image.startsWith('data:image/') ? '' : image}
+              onChange={e => setImage(e.target.value)}
+              placeholder={image.startsWith('data:image/') ? 'Uploaded photo attached. Choose a new file above or paste a URL here to replace it' : 'https://example.com/photo.jpg or /photo.jpg'}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Title *</label>
+            <input className={inputCls} value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Digital skills training session" required />
+          </div>
+          <div>
+            <label className={labelCls}>Category</label>
+            <select className={inputCls} value={category} onChange={e => setCategory(e.target.value)}>
+              {galleryCategories.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={labelCls}>Description</label>
+            <textarea className={inputCls + ' resize-none'} rows={3} value={description} onChange={e => setDescription(e.target.value)} placeholder="Short caption for this photo" />
+          </div>
+          <div className="flex items-center gap-3">
+            <input type="checkbox" id="galleryIsActive" checked={isActive} onChange={e => setIsActive(e.target.checked)} className="w-4 h-4 rounded" />
+            <label htmlFor="galleryIsActive" className="text-sm text-[#d6cbab]">Visible on website</label>
+          </div>
+          <div className="flex gap-3 pt-2">
+            <button type="button" onClick={onClose} className="flex-1 px-4 py-2.5 rounded-xl border border-white/10 text-[#d6cbab] hover:bg-white/5 text-sm transition-all">Cancel</button>
+            <button type="submit" disabled={isPending} className="flex-1 flex items-center justify-center gap-2 bg-[#0ea5e9] hover:bg-[#0ea5e9]/90 text-[#0a0a0a] font-bold py-2.5 px-4 rounded-xl text-sm transition-all disabled:opacity-50">
+              <Save className="w-4 h-4" />{isPending ? 'Saving...' : 'Save'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}
+
 // ── Testimonial Dialog ─────────────────────────────────────────
 type TestimonialItem = { id: number; name: string; position?: string | null; company?: string | null; content: string; rating?: number | null; isActive?: boolean | null }
 function TestimonialDialog({ item, onClose }: { item: TestimonialItem | null; onClose: () => void }) {
@@ -285,7 +432,7 @@ function TestimonialDialog({ item, onClose }: { item: TestimonialItem | null; on
 
   const createMutation = trpc.admin.testimonials.create.useMutation({
     onSuccess: () => {
-      toast.success('Testimonial created!')
+      toast.success('Testimonial created.')
       utils.admin.testimonials.list.invalidate()
       utils.public.testimonials.list.invalidate()
       onClose()
@@ -294,7 +441,7 @@ function TestimonialDialog({ item, onClose }: { item: TestimonialItem | null; on
   })
   const updateMutation = trpc.admin.testimonials.update.useMutation({
     onSuccess: () => {
-      toast.success('Testimonial updated!')
+      toast.success('Testimonial updated.')
       utils.admin.testimonials.list.invalidate()
       utils.public.testimonials.list.invalidate()
       onClose()
@@ -375,7 +522,7 @@ function BlogDialog({ item, onClose }: { item: BlogItem | null; onClose: () => v
 
   const createMutation = trpc.admin.blog.create.useMutation({
     onSuccess: () => {
-      toast.success('Blog post created!')
+      toast.success('Blog post created.')
       utils.admin.blog.list.invalidate()
       utils.public.blog.list.invalidate()
       onClose()
@@ -384,7 +531,7 @@ function BlogDialog({ item, onClose }: { item: BlogItem | null; onClose: () => v
   })
   const updateMutation = trpc.admin.blog.update.useMutation({
     onSuccess: () => {
-      toast.success('Blog post updated!')
+      toast.success('Blog post updated.')
       utils.admin.blog.list.invalidate()
       utils.public.blog.list.invalidate()
       onClose()
@@ -466,6 +613,7 @@ export default function AdminDashboard() {
   // Dialog state
   const [serviceDialog, setServiceDialog] = useState<{ open: boolean; item: ServiceItem | null }>({ open: false, item: null })
   const [portfolioDialog, setPortfolioDialog] = useState<{ open: boolean; item: PortfolioItem | null }>({ open: false, item: null })
+  const [galleryDialog, setGalleryDialog] = useState<{ open: boolean; item: GalleryItem | null }>({ open: false, item: null })
   const [testimonialDialog, setTestimonialDialog] = useState<{ open: boolean; item: TestimonialItem | null }>({ open: false, item: null })
   const [blogDialog, setBlogDialog] = useState<{ open: boolean; item: BlogItem | null }>({ open: false, item: null })
 
@@ -494,6 +642,9 @@ export default function AdminDashboard() {
   })
   const { data: portfolioList } = trpc.admin.portfolio.list.useQuery(undefined, {
     enabled: isAuthenticated && user?.role === 'admin' && activeTab === 'portfolio',
+  })
+  const { data: galleryList } = trpc.admin.gallery.list.useQuery(undefined, {
+    enabled: isAuthenticated && user?.role === 'admin' && activeTab === 'gallery',
   })
   const { data: testimonialsList } = trpc.admin.testimonials.list.useQuery(undefined, {
     enabled: isAuthenticated && user?.role === 'admin' && activeTab === 'testimonials',
@@ -529,6 +680,14 @@ export default function AdminDashboard() {
       utils.admin.services.list.invalidate()
       utils.public.services.list.invalidate()
     },
+  })
+  const deleteGalleryPhoto = trpc.admin.gallery.delete.useMutation({
+    onSuccess: () => {
+      toast.success('Photo removed from the gallery')
+      utils.admin.gallery.list.invalidate()
+      utils.public.gallery.list.invalidate()
+    },
+    onError: (e) => toast.error(e.message),
   })
   const deletePortfolio = trpc.admin.portfolio.delete.useMutation({
     onSuccess: () => {
@@ -586,7 +745,7 @@ export default function AdminDashboard() {
       )
       // Invalidate public settings queries so frontend updates immediately
       utils.public.settings.get.invalidate()
-      toast.success('Settings saved successfully!')
+      toast.success('Settings saved successfully.')
     } catch {
       toast.error('Failed to save some settings.')
     } finally {
@@ -664,11 +823,11 @@ export default function AdminDashboard() {
 
   // ── Settings keys definition ──
   const settingFields = [
-    { key: 'company_name', label: 'Company Name', placeholder: 'Kinetic Business Solutions' },
-    { key: 'company_email', label: 'Company Email', placeholder: 'info@kineticbusiness.co' },
+    { key: 'company_name', label: 'Company Name', placeholder: 'Inskill Business Consultants' },
+    { key: 'company_email', label: 'Company Email', placeholder: 'info@inskillconsultants.com' },
     { key: 'company_phone', label: 'Company Phone', placeholder: '+256 700 123 456' },
     { key: 'company_address', label: 'Company Address', placeholder: 'Plot 42, Kampala Road, Kampala, Uganda' },
-    { key: 'hero_title', label: 'Hero Title', placeholder: 'Bridging the SME Development Gap' },
+    { key: 'hero_title', label: 'Hero Title', placeholder: 'Empowering Refugees Through Training' },
     { key: 'hero_subtitle', label: 'Hero Subtitle', placeholder: 'Brief tagline shown below the hero title...' },
   ]
 
@@ -701,18 +860,18 @@ export default function AdminDashboard() {
             </div>
 
             <div className="grid lg:grid-cols-2 gap-6">
-              <div className="dark-card p-6">
+              <div className="dark-card p-4 sm:p-6">
                 <h3 className="text-[#fffdf5] font-semibold mb-4">Monthly Projects</h3>
                 <Bar data={barChartData} options={chartOptions} />
               </div>
-              <div className="dark-card p-6">
+              <div className="dark-card p-4 sm:p-6">
                 <h3 className="text-[#fffdf5] font-semibold mb-4">Revenue Trends</h3>
                 <Line data={lineChartData} options={chartOptions} />
               </div>
             </div>
 
             <div className="grid lg:grid-cols-3 gap-6">
-              <div className="dark-card p-6">
+              <div className="dark-card p-4 sm:p-6">
                 <h3 className="text-[#fffdf5] font-semibold mb-4">Project Categories</h3>
                 <Doughnut data={doughnutData} options={doughnutOptions} />
               </div>
@@ -721,9 +880,9 @@ export default function AdminDashboard() {
                 {contactsList && contactsList.length > 0 ? (
                   <div className="space-y-3">
                     {contactsList.slice(0, 5).map((msg) => (
-                      <div key={msg.id} className="flex items-start justify-between py-2 border-b border-white/5 last:border-0">
-                        <div>
-                          <p className="text-[#fffdf5] text-sm font-medium">{msg.name}</p>
+                      <div key={msg.id} className="flex items-start justify-between gap-3 py-2 border-b border-white/5 last:border-0">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[#fffdf5] text-sm font-medium truncate">{msg.name}</p>
                           <p className="text-[#d6cbab]/50 text-xs">{msg.message?.slice(0, 60)}...</p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -754,7 +913,7 @@ export default function AdminDashboard() {
               <h3 className="text-[#fffdf5] font-semibold">Users & Clients</h3>
             </div>
             <div className="dark-card overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full min-w-[640px]">
                 <thead>
                   <tr className="border-b border-white/10">
                     <th className="text-left text-[#d6cbab]/60 text-sm font-medium p-4">Name</th>
@@ -812,7 +971,7 @@ export default function AdminDashboard() {
           <div className="space-y-6">
             <h3 className="text-[#fffdf5] font-semibold">Contact Messages</h3>
             <div className="dark-card overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full min-w-[640px]">
                 <thead>
                   <tr className="border-b border-white/10">
                     <th className="text-left text-[#d6cbab]/60 text-sm font-medium p-4">Name</th>
@@ -860,7 +1019,7 @@ export default function AdminDashboard() {
           <div className="space-y-6">
             <h3 className="text-[#fffdf5] font-semibold">Support Tickets</h3>
             <div className="dark-card overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full min-w-[640px]">
                 <thead>
                   <tr className="border-b border-white/10">
                     <th className="text-left text-[#d6cbab]/60 text-sm font-medium p-4">Title</th>
@@ -1011,6 +1170,71 @@ export default function AdminDashboard() {
           </div>
         )
 
+      case 'gallery':
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[#fffdf5] font-semibold">Photo Gallery</h3>
+              <button
+                onClick={() => setGalleryDialog({ open: true, item: null })}
+                className="flex items-center gap-2 bg-[#0ea5e9] hover:bg-[#0ea5e9]/90 text-[#0a0a0a] font-semibold py-2 px-4 rounded-xl text-sm transition-all"
+              >
+                <Plus className="w-4 h-4" /> Add Photo
+              </button>
+            </div>
+            <p className="text-[#d6cbab]/50 text-sm">
+              Uploaded photos appear in the website Photo Gallery as soon as you save. Use the pencil to update a photo or caption, or the trash icon to remove it.
+            </p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {galleryList?.map((photo) => (
+                <div key={photo.id} className="dark-card overflow-hidden hover:border-[#0ea5e9]/30 transition-all">
+                  <div className="aspect-video bg-[#141414]">
+                    {photo.image ? (
+                      <img src={photo.image} alt={photo.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#d6cbab]/20">
+                        <ImageIcon className="w-10 h-10" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-5">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="text-[#fffdf5] font-semibold">{photo.title}</h4>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <button
+                          onClick={() => setGalleryDialog({ open: true, item: photo as GalleryItem })}
+                          className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-[#d6cbab] hover:bg-[#0ea5e9]/20 hover:text-[#0ea5e9] transition-all"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => deleteGalleryPhoto.mutate({ id: photo.id })}
+                          className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-red-400/50 hover:bg-red-500/10 hover:text-red-400 transition-all"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {photo.category && (
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-[#0ea5e9]/10 text-[#0ea5e9]">{photo.category}</span>
+                      )}
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${statusColors[String(photo.isActive)]}`}>
+                        {photo.isActive ? 'Visible' : 'Hidden'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {(!galleryList || galleryList.length === 0) && (
+                <div className="col-span-full text-center py-12 text-[#d6cbab]/40">
+                  No gallery photos yet. Click "Add Photo" to upload one.
+                </div>
+              )}
+            </div>
+          </div>
+        )
+
       case 'testimonials':
         return (
           <div className="space-y-6">
@@ -1082,7 +1306,7 @@ export default function AdminDashboard() {
               </button>
             </div>
             <div className="dark-card overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full min-w-[640px]">
                 <thead>
                   <tr className="border-b border-white/10">
                     <th className="text-left text-[#d6cbab]/60 text-sm font-medium p-4">Title</th>
@@ -1197,13 +1421,16 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] flex">
+    <div className="min-h-screen bg-[#0a0a0a] flex min-w-0">
       {/* Dialogs */}
       {serviceDialog.open && (
         <ServiceDialog item={serviceDialog.item} onClose={() => setServiceDialog({ open: false, item: null })} />
       )}
       {portfolioDialog.open && (
         <PortfolioDialog item={portfolioDialog.item} onClose={() => setPortfolioDialog({ open: false, item: null })} />
+      )}
+      {galleryDialog.open && (
+        <GalleryDialog item={galleryDialog.item} onClose={() => setGalleryDialog({ open: false, item: null })} />
       )}
       {testimonialDialog.open && (
         <TestimonialDialog item={testimonialDialog.item} onClose={() => setTestimonialDialog({ open: false, item: null })} />
@@ -1216,7 +1443,7 @@ export default function AdminDashboard() {
       <aside className="hidden lg:flex flex-col w-64 border-r border-white/5 bg-[#0a0a0a] fixed h-full">
         <div className="p-6 flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0ea5e9] to-[#2563eb] flex items-center justify-center">
-            <span className="text-[#0a0a0a] font-bold text-sm">K</span>
+            <span className="text-[#0a0a0a] font-bold text-sm">I</span>
           </div>
           <span className="text-[#fffdf5] font-semibold">Admin</span>
         </div>
@@ -1251,7 +1478,7 @@ export default function AdminDashboard() {
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 dark-nav px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#0ea5e9] to-[#2563eb] flex items-center justify-center">
-            <span className="text-[#0a0a0a] font-bold text-xs">K</span>
+            <span className="text-[#0a0a0a] font-bold text-xs">I</span>
           </div>
           <span className="text-[#fffdf5] font-semibold text-sm">Admin</span>
         </div>
@@ -1262,7 +1489,7 @@ export default function AdminDashboard() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-30 bg-[#0a0a0a]/95 backdrop-blur-xl pt-16">
+        <div className="lg:hidden fixed inset-0 z-30 bg-[#0a0a0a]/95 backdrop-blur-xl pt-16 overflow-y-auto">
           <nav className="p-4 space-y-1">
             {sidebarItems.map((item) => (
               <button
@@ -1290,16 +1517,16 @@ export default function AdminDashboard() {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64 pt-16 lg:pt-0">
-        <div className="p-4 lg:p-8 max-w-7xl">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-2xl font-bold text-[#fffdf5]">
+      <main className="flex-1 min-w-0 lg:ml-64 pt-16 lg:pt-0 overflow-x-hidden">
+        <div className="w-full p-4 lg:p-8 max-w-7xl">
+          <div className="flex items-start justify-between gap-3 mb-8">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-xl sm:text-2xl font-bold text-[#fffdf5] break-words">
                 {sidebarItems.find(i => i.id === activeTab)?.label || 'Dashboard'}
               </h1>
               <p className="text-[#d6cbab]/60 text-sm mt-1">Welcome back, {user?.name?.split(' ')[0] || 'Admin'}</p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
               <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#0ea5e9] to-[#2563eb] flex items-center justify-center text-[#0a0a0a] text-sm font-bold">
                 {user?.name?.charAt(0) || 'A'}
               </div>

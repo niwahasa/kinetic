@@ -17,7 +17,7 @@ export default function Contact() {
   const submitMutation = trpc.public.contact.submit.useMutation({
     onSuccess: () => {
       setSubmitted(true)
-      toast.success('Message sent successfully!')
+      toast.success('Message sent successfully.')
       setTimeout(() => {
         setSubmitted(false)
         setFormData({ name: '', email: '', phone: '', subject: '', message: '' })
@@ -42,7 +42,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="relative py-24 lg:py-32 bg-white">
+    <section id="contact" className="relative pt-16 sm:pt-24 lg:pt-32 pb-10 lg:pb-16 bg-white">
       <div className="section-padding">
         <div className="max-w-7xl mx-auto">
           <motion.div
@@ -50,7 +50,7 @@ export default function Contact() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="text-center mb-10 sm:mb-16"
           >
             <span className="text-[#0ea5e9] text-sm font-medium uppercase tracking-wider mb-4 block">
               Get In Touch
@@ -59,14 +59,14 @@ export default function Contact() {
               Let's Start a <span className="gradient-text">Conversation</span>
             </h2>
             <p className="text-[#334155] max-w-2xl mx-auto">
-              Ready to transform your business? Reach out and let's discuss how we can help.
+              Interested in training and empowering refugees? Reach out and let's discuss how we can partner.
             </p>
           </motion.div>
 
-          <div className="grid lg:grid-cols-5 gap-12">
+          <div className="grid lg:grid-cols-5 gap-8 lg:gap-12">
             <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8 }}
               className="lg:col-span-2 space-y-8"
@@ -87,7 +87,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <h4 className="text-[#0f172a] font-semibold mb-1">Email Us</h4>
-                    <p className="text-[#475569] text-sm">info@kineticbusiness.co</p>
+                    <p className="text-[#475569] text-sm">info@inskillconsultants.com</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-4">
@@ -121,8 +121,8 @@ export default function Contact() {
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.2 }}
               className="lg:col-span-3"
@@ -130,11 +130,11 @@ export default function Contact() {
               {submitted ? (
                 <div className="glass-card p-12 text-center">
                   <CheckCircle className="w-16 h-16 text-[#0ea5e9] mx-auto mb-4" />
-                  <h3 className="text-[#0f172a] font-semibold text-2xl mb-2">Message Received!</h3>
+                  <h3 className="text-[#0f172a] font-semibold text-2xl mb-2">Message Received</h3>
                   <p className="text-[#475569]">We'll get back to you within 24 hours.</p>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="glass-card p-8 lg:p-10">
+                <form onSubmit={handleSubmit} className="glass-card p-5 sm:p-8 lg:p-10">
                   <div className="grid sm:grid-cols-2 gap-6 mb-6">
                     <div>
                       <label className="block text-[#334155] text-sm mb-2 font-medium">Name *</label>

@@ -8,8 +8,17 @@ export default function Hero() {
   const { data: heroTitle } = trpc.public.settings.get.useQuery({ key: 'hero_title' })
   const { data: heroSubtitle } = trpc.public.settings.get.useQuery({ key: 'hero_subtitle' })
 
-  const displayTitle = heroTitle || 'Bridging the SME Development Gap'
-  const displaySubtitle = heroSubtitle || 'Kinetic Business Solutions (KBS) sitting at the intersection of traditional interventions, certification, and MSMEs looking to scale. We establish repeatable processes for long-term sustainability.'
+  // Refugee training is the main focus: fall back to it, and map the previous
+  // SME headline/subtitle, so an existing site-settings row cannot revert it.
+  const DEFAULT_HERO_TITLE = 'Empowering Refugees Through Training'
+  const DEFAULT_HERO_SUBTITLE = 'Inskill Business Consultants (IBC) focuses on training and empowering refugees in refugee-hosting communities and urban settlements, equipping them with digital, business, and quality-certification skills to build sustainable enterprises and livelihoods.'
+  const LEGACY_HERO_TITLES = ['Bridging the SME Development Gap']
+  const LEGACY_HERO_SUBTITLES = [
+    'Inskill Business Consultants (IBC) offers a complete pathway to develop sustainable, digitally-transformed, and certified MSMEs.',
+    'Inskill Business Consultants (IBC) sits at the intersection of traditional interventions, certification, and MSMEs looking to scale. We establish repeatable processes for long-term sustainability.',
+  ]
+  const displayTitle = !heroTitle || LEGACY_HERO_TITLES.includes(heroTitle) ? DEFAULT_HERO_TITLE : heroTitle
+  const displaySubtitle = !heroSubtitle || LEGACY_HERO_SUBTITLES.includes(heroSubtitle) ? DEFAULT_HERO_SUBTITLE : heroSubtitle
 
 
   useEffect(() => {
@@ -95,12 +104,12 @@ export default function Hero() {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="heading-xl text-white mb-6"
         >
-          {displayTitle === 'Bridging the SME Development Gap' ? (
+          {displayTitle === DEFAULT_HERO_TITLE ? (
             <>
-              Bridging the SME
+              Empowering Refugees
               <br />
               <span className="bg-gradient-to-r from-[#0ea5e9] to-[#2563eb] bg-clip-text text-transparent">
-                Development Gap
+                Through Training
               </span>
             </>
           ) : (
@@ -112,7 +121,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.6 }}
-          className="text-slate-200 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed"
+          className="text-slate-200 text-base sm:text-lg md:text-xl max-w-2xl mx-auto mb-8 sm:mb-10 leading-relaxed"
         >
           {displaySubtitle}
         </motion.p>
@@ -123,11 +132,11 @@ export default function Hero() {
           transition={{ duration: 0.8, delay: 0.8 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
-          <a href="#pathway" className="btn-primary flex items-center gap-2">
-            Explore Pathway
+          <a href="#pathway" className="btn-primary flex w-full sm:w-auto items-center justify-center gap-2">
+            Explore the Training Pathway
             <ArrowRight className="w-4 h-4" />
           </a>
-          <a href="#contact" className="btn-outline flex items-center gap-2">
+          <a href="#contact" className="btn-outline flex w-full sm:w-auto items-center justify-center gap-2">
             <Play className="w-4 h-4" />
             Partner With Us
           </a>
@@ -137,7 +146,7 @@ export default function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 1.2 }}
-          className="mt-20 flex items-center justify-center gap-12"
+          className="mt-10 grid grid-cols-2 gap-x-4 gap-y-6 sm:mt-16 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-12"
         >
           {[
             { value: '500+', label: 'MSMEs Tracked' },

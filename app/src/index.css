@@ -33,10 +33,18 @@
   body {
     @apply bg-[#f0f9ff] text-[#0f172a] antialiased;
     font-family: 'Inter', 'Geist', system-ui, -apple-system, sans-serif;
+    /* Guard against decorative absolutely-positioned elements causing
+       horizontal scrolling on small screens. */
+    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   html {
     scroll-behavior: smooth;
+    /* Lock horizontal overflow at the viewport level too (some mobile
+       browsers only honour it on html, not just body). */
+    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -88,12 +96,12 @@
 
   .heading-xl {
     font-family: 'Playfair Display', Georgia, serif;
-    @apply text-[clamp(2.5rem,6vw,5rem)] font-bold leading-tight tracking-tight;
+    @apply text-[clamp(2.25rem,6vw,5rem)] font-bold leading-tight tracking-tight;
   }
 
   .heading-lg {
     font-family: 'Playfair Display', Georgia, serif;
-    @apply text-[clamp(1.5rem,3vw,2.5rem)] font-bold leading-tight;
+    @apply text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-tight;
   }
 
   .heading-md {

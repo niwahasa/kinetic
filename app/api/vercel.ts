@@ -1,11 +1,6 @@
-import { createVercelHandler } from "../server/lib/vercel-handler";
+// The build step bundles the entire server into dist/boot.js. Import that
+// bundle (with an explicit extension) so Vercel's function builder includes
+// all server code — it does not follow imports into server/*.ts at runtime.
+import app from "../dist/boot.js";
 
-const handler = createVercelHandler(async () => {
-  const { default: app } = await import("../server/boot");
-  return app;
-});
-
-export const GET = handler;
-export const POST = handler;
-export const Link = handler;
-export default handler;
+export default app;

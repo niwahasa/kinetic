@@ -81,7 +81,7 @@ export default function About() {
                 About <span className="gradient-text">IBC</span>
               </h2>
               <p className="text-[#334155] text-lg leading-relaxed mb-6">
-                Inskill Business Consultants (IBC) focuses on training and empowering refugees, particularly in
+                Inskill Business Consultancy (IBC) focuses on training and empowering refugees, particularly in
                 refugee-hosting communities and urban settlements, to start and grow sustainable businesses. We
                 bridge the gap between traditional bookkeeping/marketing training and the vital requirements of
                 digital transformation, product quality standards, and regulatory compliance.

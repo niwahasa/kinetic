@@ -28,7 +28,9 @@ export default function Footer() {
   const { data: companyPhone } = trpc.public.settings.get.useQuery({ key: 'company_phone' })
   const { data: companyAddress } = trpc.public.settings.get.useQuery({ key: 'company_address' })
 
-  const displayCompanyName = companyName || 'Inskill Business Consultants'
+  const displayCompanyName = !companyName || companyName === 'Inskill Business Consultants'
+    ? 'Inskill Business Consultancy'
+    : companyName
 
   return (
     <footer className="relative bg-slate-50 border-t border-sky-100">
@@ -40,7 +42,7 @@ export default function Footer() {
                 <span className="text-white font-bold text-sm">I</span>
               </div>
               <span className="text-[#0f172a] font-semibold text-lg">
-                {displayCompanyName === 'Inskill Business Consultants' ? (
+                {displayCompanyName === 'Inskill Business Consultancy' ? (
                   <>
                     Inskill<span className="text-[#0ea5e9]">BC.</span>
                   </>
@@ -53,13 +55,13 @@ export default function Footer() {
               Training and empowering refugees in refugee-hosting communities and urban settlements through Quality Readiness, AI-powered Digital Solutions, and MSME Data.
             </p>
             <div className="flex items-center gap-3">
-              <a href="#" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-[#475569] hover:bg-[#0ea5e9]/10 hover:text-[#0ea5e9] transition-all">
+              <a href="\#'" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-[#475569] hover:bg-[#0ea5e9]/10 hover:text-[#0ea5e9] transition-all">
                 <Linkedin className="w-4 h-4" />
               </a>
-              <a href="#" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-[#475569] hover:bg-[#0ea5e9]/10 hover:text-[#0ea5e9] transition-all">
+              <a href="\#'" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-[#475569] hover:bg-[#0ea5e9]/10 hover:text-[#0ea5e9] transition-all">
                 <Twitter className="w-4 h-4" />
               </a>
-              <a href="#" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-[#475569] hover:bg-[#0ea5e9]/10 hover:text-[#0ea5e9] transition-all">
+              <a href="\#'" className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-[#475569] hover:bg-[#0ea5e9]/10 hover:text-[#0ea5e9] transition-all">
                 <Github className="w-4 h-4" />
               </a>
             </div>

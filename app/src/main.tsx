@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react"
-import { createRoot } from "react-dom/client"
-import { createPortal } from "react-dom"
-import { BrowserRouter } from "react-router"
-import "./index.css"
-import { TRPCProvider } from "@/providers/trpc"
-import MediaFeature from "@/components/MediaFeature"
-import App from "./App.tsx"
+import { useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createPortal } from 'react-dom'
+import { BrowserRouter } from 'react-router'
+import './index.css'
+import { TRPCProvider } from '@/providers/trpc'
+import MediaFeature from '@/components/MediaFeature'
+import App from './App.tsx'
 
 function MediaFeaturePortal() {
   const [target, setTarget] = useState<HTMLElement | null>(null)
@@ -13,10 +13,10 @@ function MediaFeaturePortal() {
   useEffect(() => {
     let host: HTMLDivElement | null = null
     const mount = () => {
-      const gallery = document.getElementById("gallery")
+      const gallery = document.getElementById('gallery')
       if (!gallery || host) return
-      host = document.createElement("div")
-      host.className = "section-padding"
+      host = document.createElement('div')
+      host.className = 'section-padding'
       gallery.appendChild(host)
       setTarget(host)
       observer.disconnect()
@@ -34,7 +34,7 @@ function MediaFeaturePortal() {
   return target ? createPortal(<MediaFeature />, target) : null
 }
 
-createRoot(document.getElementById("root")!).render(
+createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
     <TRPCProvider>
       <App />

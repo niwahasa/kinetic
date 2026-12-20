@@ -1,13 +1,1 @@
-import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router'
-import './index.css'
-import { TRPCProvider } from "@/providers/trpc"
-import App from './App.tsx'
-
-createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
-    <TRPCProvider>
-      <App />
-    </TRPCProvider>
-  </BrowserRouter>,
-)
+import { useEffect, useState } from "react"\nimport { createRoot } from "react-dom/client"\nimport { createPortal } from "react-dom"\nimport { BrowserRouter } from "react-router"\nimport "./index.css"\nimport { TRPCProvider } from "@/providers/trpc"\nimport MediaFeature from "@/components/MediaFeature"\nimport App from "./App.tsx"\n\nfunction MediaFeaturePortal() {\n  const [target, setTarget] = useState<HTMLElement | null>(null)\n\n  useEffect(() => {\n    let host: HTMLDivElement | null = null\n    const mount = () => {\n      const gallery = document.getElementById("gallery")\n      if (!gallery || host) return\n      host = document.createElement("div")\n      host.className = "section-padding"\n      gallery.appendChild(host)\n      setTarget(host)\n      observer.disconnect()\n    }\n    const observer = new MutationObserver(mount)\n    mount()\n    if (!host) observer.observe(document.body, { childList: true, subtree: true })\n\n    return () => {\n      observer.disconnect()\n      host?.remove()\n    }\n  }, [])\n\n  return target ? createPortal(<MediaFeature />, target) : null\n}\n\ncreateRoot(document.getElementById("root")!).render(\n  <BrowserRouter>\n    <TRPCProvider>\n      <App />\n      <MediaFeaturePortal />\n    </TRPCProvider>\n  </BrowserRouter>,\n)\n

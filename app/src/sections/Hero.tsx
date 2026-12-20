@@ -11,7 +11,7 @@ export default function Hero() {
   // Refugee training is the main focus: fall back to it, and map the previous
   // SME headline/subtitle, so an existing site-settings row cannot revert it.
   const DEFAULT_HERO_TITLE = 'Empowering Refugees Through Training'
-  const DEFAULT_HERO_SUBTITLE = 'Inskill Business Consultants (IBC) focuses on training and empowering refugees in refugee-hosting communities and urban settlements, equipping them with digital, business, and quality-certification skills to build sustainable enterprises and livelihoods.'
+  const DEFAULT_HERO_SUBTITLE = 'Inskill Business Consultancy (IBC) focuses on training and empowering refugees in refugee-hosting communities and urban settlements, equipping them with digital, business, and quality-certification skills to build sustainable enterprises and livelihoods.'
   const LEGACY_HERO_TITLES = ['Bridging the SME Development Gap']
   const LEGACY_HERO_SUBTITLES = [
     'Inskill Business Consultants (IBC) offers a complete pathway to develop sustainable, digitally-transformed, and certified MSMEs.',

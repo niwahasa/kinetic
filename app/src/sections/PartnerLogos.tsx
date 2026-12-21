@@ -3,7 +3,6 @@
 // Logo files live in public/. Replace them there to update this strip.
 const partnerCompanies = [
   { name: 'ITRussia', logo: '/itrussia.png' },
-  { name: 'Uganda Industrial Research Institute (UIRI)', logo: '/uirilogo.png' },
 ]
 
 export default function PartnerLogos() {

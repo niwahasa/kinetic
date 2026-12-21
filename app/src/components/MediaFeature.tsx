@@ -29,7 +29,7 @@ export default function MediaFeature() {
             “Russia has made significant progress in AI”
           </h3>
           <p className="mt-4 leading-relaxed text-slate-600">
-            Watch Emmanuel Mugisha’s interview in the original IT Russia feature.
+            Read Emmanuel Mugisha’s interview in the original IT Russia feature.
           </p>
           <a
             href={ARTICLE_URL}
@@ -37,7 +37,7 @@ export default function MediaFeature() {
             rel="noreferrer noopener"
             className="mt-6 inline-flex min-h-11 items-center justify-center rounded-lg bg-sky-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
           >
-            Watch the interview on IT Russia <span aria-hidden="true" className="ml-2">↗</span>
+            Read the interview on IT Russia <span aria-hidden="true" className="ml-2">↗</span>
           </a>
           <p className="mt-3 text-sm text-slate-500">
             Original article: <a href={ARTICLE_URL} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2 hover:text-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-700">IT Russia</a>
